@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Guesser</title>
+<style>
+:root{--bg:#1c2b3b;--bg2:#102e3d;--mint:#d0ebdf;--muted:#b9d9cd;--panel1:#396b59;--panel2:#294d43;--pill:#435467;--accent:#8cbea8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,var(--bg),var(--bg2));color:var(--mint);font-family:Arial,sans-serif;min-height:100vh}
+header{max-width:1100px;margin:auto;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px}nav{display:flex;gap:20px}button{cursor:pointer;font:inherit;color:inherit;border:0;transition:.18s}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!important}.serif{font-family:Georgia,serif;font-weight:700;letter-spacing:-1.5px}
+.hero{text-align:center;margin:45px 0 38px}.eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:#91bca9}.hero h1{font-size:clamp(48px,8vw,76px);margin:12px 0}.hero p{font-size:17px;line-height:1.6;max-width:720px;margin:auto;color:var(--muted)}
+.panel{background:linear-gradient(130deg,var(--panel1),var(--panel2));border:1px solid #477b67;border-radius:15px}.summary{padding:22px;margin-bottom:32px}.summary h2{text-align:center;margin:0 0 8px}.summary p{text-align:center;font-size:14px;color:#c2dfd1}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.stat{background:#24483e;border-radius:12px;text-align:center;padding:13px}.stat strong{display:block;font-size:25px}.stat span{font-size:12px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #719d8c;padding-bottom:12px;margin-bottom:16px}.section-heading h2{font-size:21px;margin:0}.section-heading small{font-size:11px;color:#9ec9b4;letter-spacing:.1em}
+.regions{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.region{padding:22px 14px;text-align:center;min-height:160px}.region:hover{transform:translateY(-2px);filter:brightness(1.1)}.region .emoji{font-size:38px;margin-bottom:12px}.region strong{display:block;font-size:18px}.region small{display:block;margin-top:10px;opacity:.8}
+.pill{background:var(--pill);border-radius:22px;padding:9px 16px}.pill.active{background:var(--accent);color:#17352e;font-weight:bold}.action{border:1.5px solid var(--accent);border-radius:30px;padding:12px 25px;color:#c9e8d8;box-shadow:0 5px 16px #8dbda833;background:transparent}.action:hover{background:var(--accent);color:#17352e}
+.setup{max-width:740px;margin:42px auto}.setup .panel{padding:28px}.setup h2{font-size:30px;margin:0 0 8px}.setup p{font-size:14px;opacity:.8;margin-bottom:28px}.controls{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 26px}.setup-footer{display:flex;justify-content:flex-end;border-top:1px solid #789c8c;padding-top:20px;margin-top:28px}
+.play{max-width:660px;margin:30px auto;text-align:center}.play h1{font-size:clamp(45px,7vw,65px);margin:12px 0 4px}.meta{display:flex;justify-content:center;gap:25px;font-size:14px;font-weight:bold;margin:12px 0}.progress-track{height:8px;background:#3c5261;border-radius:8px;overflow:hidden;margin:20px 0 26px}.progress-fill{height:100%;background:var(--accent);width:0;transition:width .2s}
+.question{padding:30px 25px}.question-label{text-transform:uppercase;letter-spacing:.16em;font-size:11px;opacity:.8}.country{font-size:clamp(30px,6vw,46px);font-weight:bold;margin:17px 0 25px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer{background:#465668;border-radius:10px;padding:15px 10px;min-height:50px;font-size:14px}.answer:hover:not(:disabled){background:#60788a}.answer.correct{background:#31845e;color:white}.answer.wrong{background:#a94e57;color:white}.answer:disabled{cursor:default}
+.written{display:flex;gap:9px}.written input{flex:1;min-width:0;padding:13px;border:0;border-radius:9px;color:#172b38;font-size:15px}.feedback{min-height:25px;margin-top:18px;font-weight:bold;font-size:14px}.next{margin-top:12px}.result{max-width:650px;margin:45px auto;text-align:center;padding:38px}.result-score{font-size:60px;font-weight:bold;margin:22px 0}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}.result-grid .stat{padding:18px}.result-grid strong{font-size:24px}
+#dataset-status{text-align:center;font-size:12px;color:#a8cbbb;margin:18px 0}#dataset-status.error{color:#ffc0b9}
+@media(max-width:700px){.regions{grid-template-columns:repeat(2,1fr)}.region{min-height:145px;padding:17px 10px}.hero{margin-top:30px}.setup .panel{padding:21px}.question{padding:25px 16px}}
+@media(max-width:420px){.regions{grid-template-columns:1fr 1fr;gap:9px}.region strong{font-size:15px}.answers{grid-template-columns:1fr}.meta{gap:15px;font-size:12px}header{padding:15px}nav{gap:12px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><strong>🌐 <span style="color:#a8d6bd">WORLD QUIZ</span></strong><nav><button id="nav-home">Start</button><button id="nav-stats">My Stats</button></nav></header>
+<main>
+<section id="home">
+ <div class="hero"><div class="eyebrow">How well do you know the world?</div><h1 class="serif">capital guesser</h1><p>Test your geography knowledge. Match countries with their capitals, explore continents and challenge yourself to get a perfect score.</p></div>
+ <div class="panel summary"><h2>🏆 Your geography challenge</h2><p>Choose a region, pick your quiz size and see how many capitals you know.</p><div class="stats-grid"><div class="stat"><strong id="home-played">0</strong><span>Played</span></div><div class="stat"><strong id="home-correct">0</strong><span>Correct</span></div><div class="stat"><strong id="home-accuracy">0%</strong><span>Accuracy</span></div></div></div>
+ <div class="section-heading"><h2>Choose your region</h2><small>QUIZ CATEGORIES</small></div>
+ <div class="regions" id="regions">
+  <button class="panel region" data-region="All countries"><div class="emoji">🌍</div><strong>All countries</strong><small>Explore the world</small></button>
+  <button class="panel region" data-region="Africa"><div class="emoji">🌍</div><strong>Africa</strong><small>Discover African capitals</small></button>
+  <button class="panel region" data-region="Asia"><div class="emoji">🌏</div><strong>Asia</strong><small>Explore Asian capitals</small></button>
+  <button class="panel region" data-region="Europe"><div class="emoji">🏰</div><strong>Europe</strong><small>Explore European capitals</small></button>
+  <button class="panel region" data-region="North America"><div class="emoji">🌎</div><strong>North America</strong><small>Discover North America</small></button>
+  <button class="panel region" data-region="South America"><div class="emoji">🌎</div><strong>South America</strong><small>Explore South America</small></button>
+  <button class="panel region" data-region="Oceania"><div class="emoji">🏝️</div><strong>Oceania</strong><small>Discover island nations</small></button>
+ </div><p id="dataset-status">Loading public country and capital data…</p>
+</section>
+<section id="setup" class="setup hidden"><button id="back-home">← Back to regions</button><div class="panel" style="margin-top:22px"><h2 id="setup-title">All countries</h2><p>Configure your geography challenge.</p><strong>Difficulty</strong><div class="controls"><button class="pill active mode" data-mode="easy">Easy (multiple choice)</button><button class="pill mode" data-mode="hard">Hard (written)</button></div><strong>Quiz size</strong><div class="controls" id="sizes"><button class="pill active size" data-size="10">10</button><button class="pill size" data-size="20">20</button><button class="pill size" data-size="25">25</button><button class="pill size" data-size="all">All</button></div><label><input type="checkbox" id="timer"> Display timer</label><div class="setup-footer"><button class="action" id="start" disabled>Start quiz →</button></div></div></section>
+<section id="play" class="play hidden"><button id="quit" style="display:block">← Exit quiz</button><h1 class="serif">capital guesser</h1><strong id="play-region"></strong><div class="meta"><span id="progress">Progress: 1 / 10</span><span id="score">Score: 0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="panel question"><div class="question-label">Identify the capital city of</div><div class="country" id="country">🇯🇵 Japan</div><div id="timer-display" class="hidden" style="margin-bottom:15px"></div><div class="answers" id="options"></div><div class="written hidden" id="written"><input id="typed" placeholder="Type the capital city…" autocomplete="off"><button class="action" id="submit-written">Submit</button></div><div class="feedback" id="feedback"></div><button class="action next hidden" id="next">Next question →</button></div></section>
+<section id="results" class="panel result hidden"><div style="font-size:48px">🏆</div><div class="eyebrow">Challenge completed</div><h1 class="serif" style="font-size:48px">Well played!</h1><div class="result-score" id="result-score">8 / 10</div><div id="result-message">Great geography knowledge!</div><div class="result-grid"><div class="stat"><strong id="result-accuracy">80%</strong><span>Accuracy</span></div><div class="stat"><strong id="result-time">—</strong><span>Time taken</span></div></div><button class="action" id="again">Play again →</button> <button class="pill" id="result-home">Home</button></section>
+<section id="stats" class="setup hidden"><button id="stats-home">← Home</button><div class="panel" style="margin-top:22px"><h2>My Stats</h2><div class="stats-grid"><div class="stat"><strong id="stat-played">0</strong><span>Questions attempted</span></div><div class="stat"><strong id="stat-correct">0</strong><span>Correct answers</span></div><div class="stat"><strong id="stat-accuracy">0%</strong><span>Accuracy</span></div></div><p id="stat-games">0 quizzes completed</p><button id="reset-stats" style="text-decoration:underline;font-size:12px">Reset stats</button></div></section>
+</main>
+<script>
+(()=>{
+const API="https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,cca2";
+let countries=[],region="All countries",mode="easy",size=10,questions=[],index=0,score=0,answered=false,startTime=0,timerId=null,stats={played:0,correct:0,games:0};
+const $=id=>document.getElementById(id),screens=["home","setup","play","results","stats"];
+try{stats={...stats,...JSON.parse(localStorage.getItem("capitalGuesserStats")||"{}")}}catch(e){}
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo({top:0,behavior:"smooth"})}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function flagEmoji(code){if(!code||code.length!==2)return "🌐";return [...code.toUpperCase()].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("")}
+function formatTime(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function updateStats(){const accuracy=stats.played?Math.round(stats.correct/stats.played*100):0;$("home-played").textContent=stats.played;$("home-correct").textContent=stats.correct;$("home-accuracy").textContent=accuracy+"%";$("stat-played").textContent=stats.played;$("stat-correct").textContent=stats.correct;$("stat-accuracy").textContent=accuracy+"%";$("stat-games").textContent=stats.games+" quizzes completed"}
+function saveStats(){try{localStorage.setItem("capitalGuesserStats",JSON.stringify(stats))}catch(e){}updateStats()}
+function regionOf(c){if(c.region==="Americas")return c.subregion==="South America"?"South America":"North America";return c.region}
+async function loadCountries(){
+ const status=$("dataset-status");try{
+  const response=await fetch(API);if(!response.ok)throw new Error("Could not fetch dataset");
+  const raw=await response.json();
+  countries=raw.filter(c=>c.name?.common&&c.capital?.length&&c.cca2).map(c=>({name:c.name.common,capital:c.capital[0],region:regionOf(c),code:c.cca2}));
+  if(!countries.length)throw new Error("No country data returned");
+  status.textContent=`Public dataset loaded · ${countries.length} countries with listed capitals`;
+  document.querySelectorAll(".region").forEach(b=>{const count=countries.filter(c=>b.dataset.region==="All countries"||c.region===b.dataset.region).length;b.querySelector("small").textContent=count+" countries"});
+  $("start").disabled=false;
+ }catch(err){status.textContent="Could not load the public dataset. Check your internet connection and refresh the page.";status.classList.add("error")}
+}
+document.querySelectorAll(".region").forEach(b=>b.addEventListener("click",()=>{region=b.dataset.region;$("setup-title").textContent=region;size=10;document.querySelectorAll(".size").forEach(x=>x.classList.toggle("active",x.dataset.size==="10"));show("setup")}));
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b))}));
+document.querySelectorAll(".size").forEach(b=>b.addEventListener("click",()=>{size=b.dataset.size==="all"?"all":Number(b.dataset.size);document.querySelectorAll(".size").forEach(x=>x.classList.toggle("active",x===b))}));
+$("back-home").onclick=()=>show("home");
+function startQuiz(){
+ const pool=shuffle(countries.filter(c=>region==="All countries"||c.region===region));
+ if(!pool.length)return;
+ questions=pool.slice(0,size==="all"?pool.length:Math.min(size,pool.length));index=0;score=0;answered=false;startTime=Date.now();
+ $("play-region").textContent=region;
+ if(timerId)clearInterval(timerId);
+ $("timer-display").classList.toggle("hidden",!$("timer").checked);
+ if($("timer").checked)timerId=setInterval(()=>$("timer-display").textContent="Time: "+formatTime(Math.floor((Date.now()-startTime)/1000)),1000);
+ show("play");renderQuestion();
+}
+function renderQuestion(){
+ answered=false;const q=questions[index];$("options").innerHTML="";
+ $("country").textContent=flagEmoji(q.code)+"  "+q.name;
+ $("progress").textContent=`Progress: ${index+1} / ${questions.length}`;
+ $("score").textContent=`Score: ${score} / ${index}`;
+ $("progress-fill").style.width=(index/questions.length*100)+"%";
+ $("feedback").textContent="";$("next").classList.add("hidden");
+ $("options").classList.toggle("hidden",mode!=="easy");$("written").classList.toggle("hidden",mode!=="hard");
+ $("typed").value="";$("typed").disabled=false;$("submit-written").disabled=false;
+ if(mode==="easy"){
+  const distractors=shuffle(countries.filter(c=>c.capital.toLowerCase()!==q.capital.toLowerCase())).slice(0,3).map(c=>c.capital);
+  shuffle([q.capital,...distractors]).forEach(answer=>{const btn=document.createElement("button");btn.className="answer";btn.textContent=answer;btn.addEventListener("click",()=>submitAnswer(answer,btn));$("options").appendChild(btn)});
+ }
+}
+function submitAnswer(value,clicked){
+ if(answered)return;answered=true;const q=questions[index],correct=value.trim().toLocaleLowerCase()===q.capital.toLocaleLowerCase();
+ if(correct)score++;stats.played++;if(correct)stats.correct++;saveStats();
+ if(mode==="easy")document.querySelectorAll(".answer").forEach(b=>{b.disabled=true;if(b.textContent===q.capital)b.classList.add("correct");else if(b===clicked)b.classList.add("wrong")});
+ else{$("typed").disabled=true;$("submit-written").disabled=true}
+ $("feedback").textContent=correct?"✓ Correct! "+q.capital:"✕ The correct answer is "+q.capital;
+ $("feedback").style.color=correct?"#a6e9b9":"#ffc0b9";
+ $("score").textContent=`Score: ${score} / ${index+1}`;
+ $("next").textContent=index===questions.length-1?"See results →":"Next question →";$("next").classList.remove("hidden");
+}
+$("submit-written").onclick=()=>submitAnswer($("typed").value,null);
+$("typed").addEventListener("keydown",e=>{if(e.key==="Enter")$("submit-written").click()});
+$("next").onclick=()=>{if(!answered)return;index++;if(index>=questions.length)finishQuiz();else renderQuestion()};
+function finishQuiz(){
+ if(timerId)clearInterval(timerId);const seconds=Math.floor((Date.now()-startTime)/1000),accuracy=Math.round(score/questions.length*100);stats.games++;saveStats();
+ $("result-score").textContent=score+" / "+questions.length;$("result-accuracy").textContent=accuracy+"%";
+ $("result-time").textContent=$("timer").checked?formatTime(seconds):"—";
+ $("result-message").textContent=accuracy===100?"Perfect score! You know your capitals inside out.":accuracy>=75?"Excellent work! Your geography knowledge is impressive.":accuracy>=50?"Good effort! Keep exploring the world.":"Keep practising. Every capital you learn counts.";
+ show("results");
+}
+$("start").onclick=startQuiz;$("quit").onclick=()=>{if(timerId)clearInterval(timerId);show("home")};
+$("again").onclick=()=>show("setup");$("result-home").onclick=()=>show("home");
+$("nav-home").onclick=()=>show("home");$("nav-stats").onclick=()=>{updateStats();show("stats")};$("stats-home").onclick=()=>show("home");
+$("reset-stats").onclick=()=>{if(confirm("Reset all your quiz statistics?")){stats={played:0,correct:0,games:0};saveStats()}};
+updateStats();loadCountries();
+})();
+</script>
+</body>
+</html>
