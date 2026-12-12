@@ -24,7 +24,15 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 .setup{max-width:740px;margin:42px auto}.setup .panel{padding:28px}.setup h2{font-size:30px;margin:0 0 8px}.setup p{font-size:14px;opacity:.8;margin-bottom:28px}.controls{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 26px}.setup-footer{display:flex;justify-content:flex-end;border-top:1px solid #789c8c;padding-top:20px;margin-top:28px}
 .play{max-width:660px;margin:30px auto;text-align:center}.play h1{font-size:clamp(45px,7vw,65px);margin:12px 0 4px}.meta{display:flex;justify-content:center;gap:25px;font-size:14px;font-weight:bold;margin:12px 0}.progress-track{height:8px;background:#3c5261;border-radius:8px;overflow:hidden;margin:20px 0 26px}.progress-fill{height:100%;background:var(--accent);width:0;transition:width .2s}
 .question{padding:30px 25px}.question-label{text-transform:uppercase;letter-spacing:.16em;font-size:11px;opacity:.8}.country{font-size:clamp(30px,6vw,46px);font-weight:bold;margin:17px 0 25px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer{background:#465668;border-radius:10px;padding:15px 10px;min-height:50px;font-size:14px}.answer:hover:not(:disabled){background:#60788a}.answer.correct{background:#31845e;color:white}.answer.wrong{background:#a94e57;color:white}.answer:disabled{cursor:default}
-.written,.dropdown-answer{display:flex;gap:9px}.written input,.dropdown-answer select{flex:1;min-width:0;padding:13px;border:0;border-radius:9px;color:#172b38;background:#f4f7f6;font-size:15px}.dropdown-answer select{cursor:pointer}.feedback{min-height:25px;margin-top:18px;font-weight:bold;font-size:14px}.next{margin-top:12px}.result{max-width:650px;margin:45px auto;text-align:center;padding:38px}.result-score{font-size:60px;font-weight:bold;margin:22px 0}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}.result-grid .stat{padding:18px}.result-grid strong{font-size:24px}
+.written,.dropdown-answer{display:flex;gap:9px}
+.written input,.autocomplete input{width:100%;min-width:0;padding:13px;border:0;border-radius:9px;color:#172b38;background:#f4f7f6;font-size:15px}
+.autocomplete{position:relative;flex:1;min-width:0;text-align:left}
+.suggestions{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:220px;overflow-y:auto;background:#f4f7f6;border:1px solid #9ab8aa;border-radius:9px;box-shadow:0 8px 22px #0005;text-align:left}
+.suggestions button{display:block;width:100%;padding:10px 13px;background:transparent;color:#172b38;text-align:left;border-bottom:1px solid #dce5e1}
+.suggestions button:last-child{border-bottom:0}
+.suggestions button:hover,.suggestions button:focus{background:#d9ebe2}
+.suggestions .no-results{padding:11px 13px;color:#52665d;font-size:13px}
+.feedback{min-height:25px;margin-top:18px;font-weight:bold;font-size:14px}.next{margin-top:12px}.result{max-width:650px;margin:45px auto;text-align:center;padding:38px}.result-score{font-size:60px;font-weight:bold;margin:22px 0}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}.result-grid .stat{padding:18px}.result-grid strong{font-size:24px}
 #dataset-status{text-align:center;font-size:12px;color:#a8cbbb;margin:18px 0}#dataset-status.error{color:#ffc0b9}
 @media(max-width:700px){.regions{grid-template-columns:repeat(2,1fr)}.region{min-height:145px;padding:17px 10px}.hero{margin-top:30px}.setup .panel{padding:21px}.question{padding:25px 16px}}
 @media(max-width:420px){.regions{grid-template-columns:1fr 1fr;gap:9px}.region strong{font-size:15px}.answers{grid-template-columns:1fr}.meta{gap:15px;font-size:12px}header{padding:15px}nav{gap:12px;font-size:13px}}
@@ -48,7 +56,16 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
  </div><p id="dataset-status">Loading public country and capital data…</p>
 </section>
 <section id="setup" class="setup hidden"><button id="back-home">← Back to regions</button><div class="panel" style="margin-top:22px"><h2 id="setup-title">All countries</h2><p>Configure your geography challenge.</p><strong>Difficulty</strong><div class="controls"><button class="pill active mode" data-mode="easy">Easy (multiple choice)</button><button class="pill mode" data-mode="hard">Hard (dropdown)</button><button class="pill mode" data-mode="even-harder">Even Harder (no hints)</button></div><strong>Quiz size</strong><div class="controls" id="sizes"><button class="pill active size" data-size="10">10</button><button class="pill size" data-size="20">20</button><button class="pill size" data-size="25">25</button><button class="pill size" data-size="all">All</button></div><label><input type="checkbox" id="timer"> Display timer</label><div class="setup-footer"><button class="action" id="start">Start quiz →</button></div></div></section>
-<section id="play" class="play hidden"><button id="quit" style="display:block">← Exit quiz</button><h1 class="serif">capital guesser</h1><strong id="play-region"></strong><div class="meta"><span id="progress">Progress: 1 / 10</span><span id="score">Score: 0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="panel question"><div class="question-label">Identify the capital city of</div><div class="country" id="country">🇯🇵 Japan</div><div id="timer-display" class="hidden" style="margin-bottom:15px"></div><div class="answers" id="options"></div><div class="dropdown-answer hidden" id="dropdown-answer"><select id="capital-select" aria-label="Choose the capital city"><option value="">Choose a capital city…</option></select><button class="action" id="submit-dropdown">Submit</button></div><div class="written hidden" id="written"><input id="typed" type="text" placeholder="Type the capital city…" autocomplete="off" spellcheck="false"><button class="action" id="submit-written">Submit</button></div><div class="feedback" id="feedback"></div><button class="action next hidden" id="next">Next question →</button></div></section>
+<section id="play" class="play hidden"><button id="quit" style="display:block">← Exit quiz</button><h1 class="serif">capital guesser</h1><strong id="play-region"></strong><div class="meta"><span id="progress">Progress: 1 / 10</span><span id="score">Score: 0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="panel question"><div class="question-label">Identify the capital city of</div><div class="country" id="country">🇯🇵 Japan</div><div id="timer-display" class="hidden" style="margin-bottom:15px"></div><div class="answers" id="options"></div><!-- Hard mode autocomplete; Even Harder remains a plain, unsuggested text field. -->
+<div class="dropdown-answer hidden" id="dropdown-answer">
+  <div class="autocomplete">
+    <input id="capital-search" type="text" placeholder="Start typing a capital…" autocomplete="off" spellcheck="false"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="capital-suggestions"
+      aria-label="Search capital cities">
+    <div id="capital-suggestions" class="suggestions hidden" role="listbox"></div>
+  </div>
+  <button class="action" id="submit-dropdown">Submit</button>
+</div><div class="written hidden" id="written"><input id="typed" type="text" placeholder="Type the capital city…" autocomplete="off" spellcheck="false"><button class="action" id="submit-written">Submit</button></div><div class="feedback" id="feedback"></div><button class="action next hidden" id="next">Next question →</button></div></section>
 <section id="results" class="panel result hidden"><div style="font-size:48px">🏆</div><div class="eyebrow">Challenge completed</div><h1 class="serif" style="font-size:48px">Well played!</h1><div class="result-score" id="result-score">8 / 10</div><div id="result-message">Great geography knowledge!</div><div class="result-grid"><div class="stat"><strong id="result-accuracy">80%</strong><span>Accuracy</span></div><div class="stat"><strong id="result-time">—</strong><span>Time taken</span></div></div><button class="action" id="again">Play again →</button> <button class="pill" id="result-home">Home</button></section>
 <section id="stats" class="setup hidden"><button id="stats-home">← Home</button><div class="panel" style="margin-top:22px"><h2>My Stats</h2><div class="stats-grid"><div class="stat"><strong id="stat-played">0</strong><span>Questions attempted</span></div><div class="stat"><strong id="stat-correct">0</strong><span>Correct answers</span></div><div class="stat"><strong id="stat-accuracy">0%</strong><span>Accuracy</span></div></div><p id="stat-games">0 quizzes completed</p><button id="reset-stats" style="text-decoration:underline;font-size:12px">Reset stats</button></div></section>
 </main>
@@ -306,8 +323,11 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
         $("dropdown-answer").classList.toggle("hidden", mode !== "hard");
         $("written").classList.toggle("hidden", mode !== "even-harder");
 
-        $("capital-select").value = "";
-        $("capital-select").disabled = false;
+        $("capital-search").value = "";
+        $("capital-search").disabled = false;
+        $("capital-search").setAttribute("aria-expanded", "false");
+        $("capital-suggestions").innerHTML = "";
+        $("capital-suggestions").classList.add("hidden");
         $("submit-dropdown").disabled = false;
 
         $("typed").value = "";
@@ -336,20 +356,78 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
         });
     }
 
-    function renderCapitalDropdown(correctCapital) {
-        // Hard mode: choose from a dropdown containing the available capitals.
-        const select = $("capital-select");
-        select.innerHTML = '<option value="">Choose a capital city…</option>';
+    // Return unique capital names in alphabetical order for Hard mode.
+    function getSortedCapitals() {
+        return [...new Set(countries.map((country) => country.capital))]
+            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    }
 
-        const uniqueCapitals = [...new Set(countries.map((country) => country.capital))]
-            .sort((a, b) => a.localeCompare(b));
+    // Filter capital names live as the player types (prefix match).
+    function renderCapitalDropdown() {
+        const searchInput = $("capital-search");
+        const suggestionBox = $("capital-suggestions");
+        const query = searchInput.value.trim().toLocaleLowerCase();
 
-        uniqueCapitals.forEach((capital) => {
-            const option = document.createElement("option");
-            option.value = capital;
-            option.textContent = capital;
-            select.appendChild(option);
-        });
+        suggestionBox.innerHTML = "";
+
+        // Keep the list closed until the player enters at least one character.
+        if (!query) {
+            suggestionBox.classList.add("hidden");
+            searchInput.setAttribute("aria-expanded", "false");
+            return;
+        }
+
+        const matches = getSortedCapitals().filter((capital) =>
+            capital.toLocaleLowerCase().startsWith(query)
+        );
+
+        if (!matches.length) {
+            const emptyMessage = document.createElement("div");
+            emptyMessage.className = "no-results";
+            emptyMessage.textContent = "No matching capitals found.";
+            suggestionBox.appendChild(emptyMessage);
+        } else {
+            matches.slice(0, 30).forEach((capital) => {
+                const option = document.createElement("button");
+                option.type = "button";
+                option.setAttribute("role", "option");
+                option.textContent = capital;
+
+                // Select on pointerdown so the input does not lose focus first.
+                option.addEventListener("pointerdown", (event) => {
+                    event.preventDefault();
+                    searchInput.value = capital;
+                    suggestionBox.classList.add("hidden");
+                    searchInput.setAttribute("aria-expanded", "false");
+                    searchInput.focus();
+                });
+
+                suggestionBox.appendChild(option);
+            });
+        }
+
+        suggestionBox.classList.remove("hidden");
+        searchInput.setAttribute("aria-expanded", "true");
+    }
+
+    // Enter submits a single exact suggestion; Escape closes the suggestion list.
+    function handleCapitalSearchKeydown(event) {
+        const suggestionBox = $("capital-suggestions");
+        const options = [...suggestionBox.querySelectorAll('button[role="option"]')];
+
+        if (event.key === "Escape") {
+            suggestionBox.classList.add("hidden");
+            $("capital-search").setAttribute("aria-expanded", "false");
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            if (options.length === 1) {
+                $("capital-search").value = options[0].textContent;
+                suggestionBox.classList.add("hidden");
+                $("capital-search").setAttribute("aria-expanded", "false");
+            } else {
+                submitDropdownAnswer();
+            }
+        }
     }
 
     function renderQuestion() {
@@ -370,7 +448,7 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
         if (mode === "easy") {
             renderMultipleChoice(question.capital);
         } else if (mode === "hard") {
-            renderCapitalDropdown(question.capital);
+            renderCapitalDropdown(); // Show live suggestions for capital names.
         }
         // Even Harder intentionally has no dropdown, hints or suggestions.
         // The player must type the capital city from memory.
@@ -407,8 +485,9 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
                 }
             });
         } else if (mode === "hard") {
-            $("capital-select").disabled = true;
+            $("capital-search").disabled = true;
             $("submit-dropdown").disabled = true;
+            $("capital-suggestions").classList.add("hidden");
         } else {
             $("typed").disabled = true;
             $("submit-written").disabled = true;
@@ -429,15 +508,17 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
     }
 
     function submitDropdownAnswer() {
-        const selectedCapital = $("capital-select").value;
+        const typedCapital = $("capital-search").value.trim();
 
-        if (!selectedCapital) {
-            $("feedback").textContent = "Please choose a capital city first.";
+        if (!typedCapital) {
+            $("feedback").textContent = "Please type or select a capital city first.";
             $("feedback").style.color = "#ffc0b9";
             return;
         }
 
-        submitAnswer(selectedCapital);
+        $("capital-suggestions").classList.add("hidden");
+        $("capital-search").setAttribute("aria-expanded", "false");
+        submitAnswer(typedCapital);
     }
 
     function submitTypedAnswer() {
@@ -524,6 +605,11 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
     });
 
     $("submit-dropdown").addEventListener("click", submitDropdownAnswer);
+
+    // Hard mode: refresh the sorted capital suggestions after every keystroke.
+    $("capital-search").addEventListener("input", renderCapitalDropdown);
+    $("capital-search").addEventListener("keydown", handleCapitalSearchKeydown);
+
     $("submit-written").addEventListener("click", submitTypedAnswer);
 
     $("typed").addEventListener("keydown", (event) => {
@@ -561,3 +647,4 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 </script>
 </body>
 </html>
+
