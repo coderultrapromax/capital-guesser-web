@@ -17,6 +17,7 @@
     let mode = "easy"; // easy | hard | even-harder
     let quizSize = 10;
     let questions = [];
+    let currentCategoryCountryCount = 0;
     let questionIndex = 0;
     let score = 0;
     let hasAnswered = false;
