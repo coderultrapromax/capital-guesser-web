@@ -80,3 +80,26 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 .badge-levels i{display:block;width:13px;height:13px;border:1px solid #81958f;border-radius:50%;background:#263b43}
 @media(max-width:700px){.badges-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.badges-grid{grid-template-columns:1fr}.badge-card{text-align:left}.badge-levels{max-width:270px}}
+
+
+/* Clickable shield placeholders and the dedicated badge detail page. */
+.badge-levels{align-items:start}
+.badge-level{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:3px 2px;background:transparent;border:0;color:var(--text);cursor:pointer}
+.badge-level:hover .badge-shield{transform:translateY(-3px);filter:brightness(1.08)}
+.badge-level:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.badge-shield{width:54px;height:68px;object-fit:contain;transition:transform .18s ease,filter .18s ease}
+.badge-level span{font-size:11px}
+.badge-level small{font-size:10px;color:var(--muted)}
+.badge-level.is-achieved .badge-shield{filter:drop-shadow(0 0 5px #d9c27a)}
+.badge-detail-panel{max-width:620px;margin-left:auto;margin-right:auto;text-align:center;padding:30px}
+.badge-detail-art{display:flex;justify-content:center;margin-bottom:12px}
+.badge-detail-art img{width:130px;height:165px;object-fit:contain}
+.badge-detail-panel h2{margin:8px 0}
+.badge-status{font-weight:700;color:#c2cbd0}
+.badge-status.achieved{color:#a8d6bd}
+.badge-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.badge-detail-stats .stat{padding:18px}
+.badge-reason{text-align:left;border-top:1px solid #789c8c;padding-top:18px;margin-top:8px}
+.badge-reason h3{font-size:15px;margin:0 0 8px}
+.badge-reason p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+@media(max-width:420px){.badge-shield{width:44px;height:58px}.badge-detail-panel{padding:20px}}
