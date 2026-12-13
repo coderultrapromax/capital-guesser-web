@@ -155,8 +155,21 @@
                 item.setAttribute("aria-label", `${category}, ${difficulty.label} badge details`);
 
                 const image = document.createElement("img");
-                image.src = "assets/empty-shield.png";
-                image.alt = record.achieved ? "Badge achieved" : "Badge not yet achieved";
+
+                // Unlocked medals use the matching solid shield artwork.
+                // Locked medals continue to use the empty placeholder shield.
+                const medalAssets = {
+                    easy: "assets/badge-bronze.svg",
+                    hard: "assets/badge-silver.svg",
+                    "even-harder": "assets/badge-gold.svg"
+                };
+
+                image.src = record.achieved
+                    ? medalAssets[difficulty.id]
+                    : "assets/empty-shield.png";
+                image.alt = record.achieved
+                    ? `${difficulty.label} medal achieved`
+                    : "Badge not yet achieved";
                 image.className = "badge-shield";
                 item.appendChild(image);
 
@@ -192,8 +205,17 @@
             ? `You earned this badge by answering every question correctly in a complete ${category} quiz on ${modeLabel} difficulty.`
             : `To earn this badge, complete a quiz containing every available country in ${category} on ${modeLabel} difficulty and answer 100% of the questions correctly in that single attempt.`;
 
+        const detailMedalAssets = {
+            easy: "assets/badge-bronze.svg",
+            hard: "assets/badge-silver.svg",
+            "even-harder": "assets/badge-gold.svg"
+        };
+
+        $("detail-badge-image").src = record.achieved
+            ? detailMedalAssets[difficulty]
+            : "assets/empty-shield.png";
         $("detail-badge-image").alt = record.achieved
-            ? `${category} ${modeLabel} badge achieved`
+            ? `${category} ${modeLabel} medal achieved`
             : `${category} ${modeLabel} badge not yet achieved`;
 
         showScreen("badge-detail");
@@ -206,7 +228,8 @@
         const perfectFullQuiz = fullCategoryQuiz && correctCount === questionCount;
 
         stats.badgeProgress[key] = {
-            completions: previous.completions + 1,
+            // Short practice quizzes do not count as category completions.
+            completions: previous.completions + (fullCategoryQuiz ? 1 : 0),
             achieved: previous.achieved || perfectFullQuiz,
             bestTime: perfectFullQuiz
                 ? (previous.bestTime === null ? elapsedSeconds : Math.min(previous.bestTime, elapsedSeconds))
