@@ -63,3 +63,20 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 #dataset-status{text-align:center;font-size:12px;color:#a8cbbb;margin:18px 0}#dataset-status.error{color:#ffc0b9}
 @media(max-width:700px){.regions{grid-template-columns:repeat(2,1fr)}.region{min-height:145px;padding:17px 10px}.hero{margin-top:30px}.setup .panel{padding:21px}.question{padding:25px 16px}}
 @media(max-width:420px){.regions{grid-template-columns:1fr 1fr;gap:9px}.region strong{font-size:15px}.answers{grid-template-columns:1fr}.meta{gap:15px;font-size:12px}header{padding:15px}nav{gap:12px;font-size:13px}}
+
+/* The brand acts as the persistent Home control. */
+.brand-home{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.brand-home:hover{opacity:.86}
+.brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}
+
+/* Simple badge collection placeholders; artwork and unlock logic can be added later. */
+.badges-section{margin:34px 0}
+.badges-note{font-size:13px;color:var(--muted);margin:0 0 14px}
+.badges-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.badge-card{background:linear-gradient(130deg,var(--panel1),var(--panel2));border:1px solid #477b67;border-radius:12px;padding:16px;text-align:center;min-width:0}
+.badge-card>strong{display:block;font-size:15px;margin-bottom:14px}
+.badge-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.badge-levels span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.badge-levels i{display:block;width:13px;height:13px;border:1px solid #81958f;border-radius:50%;background:#263b43}
+@media(max-width:700px){.badges-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.badges-grid{grid-template-columns:1fr}.badge-card{text-align:left}.badge-levels{max-width:270px}}
