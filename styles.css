@@ -373,3 +373,22 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
     margin-top: 3px;
   }
 }
+
+
+/* Region selection interaction safeguard. */
+#regions {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+#regions .region {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#regions .region * {
+  pointer-events: none;
+}
