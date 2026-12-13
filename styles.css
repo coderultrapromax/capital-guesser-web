@@ -127,3 +127,56 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 .coffee-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:7px;background:#396b59;border:1px solid #5d927b;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
 .coffee-button:hover{background:#477e68}
 @media(max-width:420px){.result{padding:24px 17px;margin:20px auto}.result-actions{gap:7px}.result-actions .action{padding:10px 7px;font-size:13px}.result-grid .stat{padding:14px}.new-badge-notice img{width:96px;height:108px}}
+
+
+/* ------------------------------------------------------------
+   Compact results layout: keep the full result and support link
+   visible together on typical desktop/laptop screens.
+   ------------------------------------------------------------ */
+.result {
+  margin: 12px auto 16px;
+  padding: 20px 24px;
+}
+.result-trophy { font-size: 34px; margin-bottom: 4px; }
+.result-heading {
+  font-size: clamp(32px, 6vw, 40px) !important;
+  margin: 6px 0 8px;
+}
+.new-badge-notice {
+  margin: 4px 0 8px;
+  padding: 7px 12px 9px;
+  gap: 3px;
+}
+.new-badge-notice img {
+  width: 82px;
+  height: 88px;
+  margin: -5px 0 0;
+}
+.new-badge-notice strong { font-size: 14px; }
+.new-badge-notice span,
+.new-badge-notice a { font-size: 12px; }
+.result-score {
+  font-size: clamp(30px, 4vw, 34px);
+  line-height: 1.05;
+  margin: 7px 0 4px;
+}
+#result-message { font-size: 13px; }
+.result-grid { margin: 12px 0; gap: 10px; }
+.result-grid .stat { padding: 12px; }
+.result-grid strong { font-size: 21px; }
+.result-actions { margin: 12px 0 5px; gap: 9px; }
+.result-actions .action { padding: 9px 10px; }
+.result-support { margin-top: 8px; gap: 6px; font-size: 12px; }
+.coffee-button { padding: 8px 12px; font-size: 12px; }
+.share-status { min-height: 12px; }
+@media (max-width: 700px) {
+  .result { margin: 10px auto 14px; padding: 18px 16px; }
+  .new-badge-notice img { width: 76px; height: 82px; }
+  .result-grid .stat { padding: 11px 8px; }
+}
+@media (max-width: 420px) {
+  .result { padding: 16px 12px; }
+  .result-heading { font-size: 32px !important; }
+  .result-actions { gap: 6px; }
+  .result-actions .action { padding: 9px 6px; font-size: 12px; }
+}
