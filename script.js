@@ -711,16 +711,29 @@
             "even-harder": { label: "Gold", image: "assets/badge-gold.svg" }
         }[mode];
 
-        if (newlyEarnedBadge && badgeTier) {
+        // Show the tier shield whenever the player completes a perfect,
+        // full-category quiz. On repeat completions, keep showing the badge
+        // without incorrectly claiming that it is newly earned.
+        if (isPerfectFullCategoryQuiz && badgeTier) {
+            const completedBadge = getBadgeRecord(region, mode);
+            const bestTimeMilliseconds = completedBadge.bestTime === null
+                ? elapsedMilliseconds
+                : completedBadge.bestTime * 1000;
+
             $("result-badge-image").src = badgeTier.image;
-            $("result-badge-image").alt = `${badgeTier.label} badge earned`;
-            $("result-badge-title").textContent = `New badge earned: ${badgeTier.label}!`;
-            $("result-badge-time").textContent = `Best time: ${formatPreciseTime(elapsedMilliseconds)}`;
+            $("result-badge-image").alt = `${badgeTier.label} badge`;
+            $("result-badge-title").textContent = newlyEarnedBadge
+                ? `New badge earned: ${badgeTier.label}!`
+                : `${badgeTier.label} badge achieved!`;
+            $("result-badge-time").textContent = `Best time: ${formatPreciseTime(bestTimeMilliseconds)}`;
             badgeNotice.classList.remove("hidden");
             badgeNotice.classList.remove("badge-shine");
-            // Restart the brief shine animation whenever a new badge is earned.
-            void badgeNotice.offsetWidth;
-            badgeNotice.classList.add("badge-shine");
+
+            // Shine only when the badge is unlocked for the first time.
+            if (newlyEarnedBadge) {
+                void badgeNotice.offsetWidth;
+                badgeNotice.classList.add("badge-shine");
+            }
         } else {
             badgeNotice.classList.add("hidden");
             badgeNotice.classList.remove("badge-shine");
