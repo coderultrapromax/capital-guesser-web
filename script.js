@@ -1,603 +1,73 @@
-// Capital Guesser — quiz logic, data loading, scoring and interactions.
-(() => {
-    "use strict";
-
-    // ------------------------------------------------------------
-    // 1. Configuration and application state
-    // ------------------------------------------------------------
-
-    const API_URL =
-        "https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,cca2";
-
-    // Offline fallback dataset. Each country is an object so extra fields such as
-    // acceptedCapitals can be added without changing the quiz engine.
-    let countries = [{"name": "Afghanistan", "capital": "Kabul", "region": "Asia", "code": "AF"}, {"name": "Armenia", "capital": "Yerevan", "region": "Asia", "code": "AM"}, {"name": "Azerbaijan", "capital": "Baku", "region": "Asia", "code": "AZ"}, {"name": "Bahrain", "capital": "Manama", "region": "Asia", "code": "BH"}, {"name": "Bangladesh", "capital": "Dhaka", "region": "Asia", "code": "BD"}, {"name": "Bhutan", "capital": "Thimphu", "region": "Asia", "code": "BT"}, {"name": "Brunei", "capital": "Bandar Seri Begawan", "region": "Asia", "code": "BN"}, {"name": "Cambodia", "capital": "Phnom Penh", "region": "Asia", "code": "KH"}, {"name": "China", "capital": "Beijing", "region": "Asia", "code": "CN"}, {"name": "India", "capital": "New Delhi", "region": "Asia", "code": "IN"}, {"name": "Indonesia", "capital": "Jakarta", "region": "Asia", "code": "ID"}, {"name": "Iran", "capital": "Tehran", "region": "Asia", "code": "IR"}, {"name": "Iraq", "capital": "Baghdad", "region": "Asia", "code": "IQ"}, {"name": "Israel", "capital": "Jerusalem", "region": "Asia", "code": "IL"}, {"name": "Japan", "capital": "Tokyo", "region": "Asia", "code": "JP"}, {"name": "Jordan", "capital": "Amman", "region": "Asia", "code": "JO"}, {"name": "Kazakhstan", "capital": "Astana", "region": "Asia", "code": "KZ"}, {"name": "Kuwait", "capital": "Kuwait City", "region": "Asia", "code": "KW"}, {"name": "Kyrgyzstan", "capital": "Bishkek", "region": "Asia", "code": "KG"}, {"name": "Laos", "capital": "Vientiane", "region": "Asia", "code": "LA"}, {"name": "Lebanon", "capital": "Beirut", "region": "Asia", "code": "LB"}, {"name": "Malaysia", "capital": "Kuala Lumpur", "region": "Asia", "code": "MY"}, {"name": "Maldives", "capital": "Male", "region": "Asia", "code": "MV"}, {"name": "Mongolia", "capital": "Ulaanbaatar", "region": "Asia", "code": "MN"}, {"name": "Myanmar", "capital": "Naypyidaw", "region": "Asia", "code": "MM"}, {"name": "Nepal", "capital": "Kathmandu", "region": "Asia", "code": "NP"}, {"name": "North Korea", "capital": "Pyongyang", "region": "Asia", "code": "KP"}, {"name": "Oman", "capital": "Muscat", "region": "Asia", "code": "OM"}, {"name": "Pakistan", "capital": "Islamabad", "region": "Asia", "code": "PK"}, {"name": "Philippines", "capital": "Manila", "region": "Asia", "code": "PH"}, {"name": "Qatar", "capital": "Doha", "region": "Asia", "code": "QA"}, {"name": "Saudi Arabia", "capital": "Riyadh", "region": "Asia", "code": "SA"}, {"name": "Singapore", "capital": "Singapore", "region": "Asia", "code": "SG"}, {"name": "South Korea", "capital": "Seoul", "region": "Asia", "code": "KR"}, {"name": "Sri Lanka", "capital": "Sri Jayawardenepura Kotte", "region": "Asia", "code": "LK"}, {"name": "Thailand", "capital": "Bangkok", "region": "Asia", "code": "TH"}, {"name": "United Arab Emirates", "capital": "Abu Dhabi", "region": "Asia", "code": "AE"}, {"name": "Vietnam", "capital": "Hanoi", "region": "Asia", "code": "VN"}, {"name": "Albania", "capital": "Tirana", "region": "Europe", "code": "AL"}, {"name": "Austria", "capital": "Vienna", "region": "Europe", "code": "AT"}, {"name": "Belgium", "capital": "Brussels", "region": "Europe", "code": "BE"}, {"name": "Croatia", "capital": "Zagreb", "region": "Europe", "code": "HR"}, {"name": "Czechia", "capital": "Prague", "region": "Europe", "code": "CZ"}, {"name": "Denmark", "capital": "Copenhagen", "region": "Europe", "code": "DK"}, {"name": "Finland", "capital": "Helsinki", "region": "Europe", "code": "FI"}, {"name": "France", "capital": "Paris", "region": "Europe", "code": "FR"}, {"name": "Germany", "capital": "Berlin", "region": "Europe", "code": "DE"}, {"name": "Greece", "capital": "Athens", "region": "Europe", "code": "GR"}, {"name": "Hungary", "capital": "Budapest", "region": "Europe", "code": "HU"}, {"name": "Iceland", "capital": "Reykjavik", "region": "Europe", "code": "IS"}, {"name": "Ireland", "capital": "Dublin", "region": "Europe", "code": "IE"}, {"name": "Italy", "capital": "Rome", "region": "Europe", "code": "IT"}, {"name": "Netherlands", "capital": "Amsterdam", "region": "Europe", "code": "NL"}, {"name": "Norway", "capital": "Oslo", "region": "Europe", "code": "NO"}, {"name": "Poland", "capital": "Warsaw", "region": "Europe", "code": "PL"}, {"name": "Portugal", "capital": "Lisbon", "region": "Europe", "code": "PT"}, {"name": "Romania", "capital": "Bucharest", "region": "Europe", "code": "RO"}, {"name": "Russia", "capital": "Moscow", "region": "Europe", "code": "RU"}, {"name": "Spain", "capital": "Madrid", "region": "Europe", "code": "ES"}, {"name": "Sweden", "capital": "Stockholm", "region": "Europe", "code": "SE"}, {"name": "Switzerland", "capital": "Bern", "region": "Europe", "code": "CH"}, {"name": "Ukraine", "capital": "Kyiv", "region": "Europe", "code": "UA"}, {"name": "United Kingdom", "capital": "London", "region": "Europe", "code": "GB"}, {"name": "Algeria", "capital": "Algiers", "region": "Africa", "code": "DZ"}, {"name": "Angola", "capital": "Luanda", "region": "Africa", "code": "AO"}, {"name": "Botswana", "capital": "Gaborone", "region": "Africa", "code": "BW"}, {"name": "Cameroon", "capital": "Yaounde", "region": "Africa", "code": "CM"}, {"name": "Democratic Republic of the Congo", "capital": "Kinshasa", "region": "Africa", "code": "CD"}, {"name": "Egypt", "capital": "Cairo", "region": "Africa", "code": "EG"}, {"name": "Ethiopia", "capital": "Addis Ababa", "region": "Africa", "code": "ET"}, {"name": "Ghana", "capital": "Accra", "region": "Africa", "code": "GH"}, {"name": "Kenya", "capital": "Nairobi", "region": "Africa", "code": "KE"}, {"name": "Madagascar", "capital": "Antananarivo", "region": "Africa", "code": "MG"}, {"name": "Morocco", "capital": "Rabat", "region": "Africa", "code": "MA"}, {"name": "Mozambique", "capital": "Maputo", "region": "Africa", "code": "MZ"}, {"name": "Namibia", "capital": "Windhoek", "region": "Africa", "code": "NA"}, {"name": "Nigeria", "capital": "Abuja", "region": "Africa", "code": "NG"}, {"name": "Rwanda", "capital": "Kigali", "region": "Africa", "code": "RW"}, {"name": "Senegal", "capital": "Dakar", "region": "Africa", "code": "SN"}, {"name": "South Africa", "capital": "Pretoria", "acceptedCapitals": ["Pretoria", "Cape Town", "Bloemfontein"], "region": "Africa", "code": "ZA"}, {"name": "Sudan", "capital": "Khartoum", "region": "Africa", "code": "SD"}, {"name": "Tanzania", "capital": "Dodoma", "region": "Africa", "code": "TZ"}, {"name": "Tunisia", "capital": "Tunis", "region": "Africa", "code": "TN"}, {"name": "Uganda", "capital": "Kampala", "region": "Africa", "code": "UG"}, {"name": "Zambia", "capital": "Lusaka", "region": "Africa", "code": "ZM"}, {"name": "Zimbabwe", "capital": "Harare", "region": "Africa", "code": "ZW"}, {"name": "Antigua and Barbuda", "capital": "Saint John's", "region": "North America", "code": "AG"}, {"name": "Bahamas", "capital": "Nassau", "region": "North America", "code": "BS"}, {"name": "Barbados", "capital": "Bridgetown", "region": "North America", "code": "BB"}, {"name": "Belize", "capital": "Belmopan", "region": "North America", "code": "BZ"}, {"name": "Canada", "capital": "Ottawa", "region": "North America", "code": "CA"}, {"name": "Costa Rica", "capital": "San Jose", "region": "North America", "code": "CR"}, {"name": "Cuba", "capital": "Havana", "region": "North America", "code": "CU"}, {"name": "Dominican Republic", "capital": "Santo Domingo", "region": "North America", "code": "DO"}, {"name": "El Salvador", "capital": "San Salvador", "region": "North America", "code": "SV"}, {"name": "Guatemala", "capital": "Guatemala City", "region": "North America", "code": "GT"}, {"name": "Haiti", "capital": "Port-au-Prince", "region": "North America", "code": "HT"}, {"name": "Honduras", "capital": "Tegucigalpa", "region": "North America", "code": "HN"}, {"name": "Jamaica", "capital": "Kingston", "region": "North America", "code": "JM"}, {"name": "Mexico", "capital": "Mexico City", "region": "North America", "code": "MX"}, {"name": "Nicaragua", "capital": "Managua", "region": "North America", "code": "NI"}, {"name": "Panama", "capital": "Panama City", "region": "North America", "code": "PA"}, {"name": "Trinidad and Tobago", "capital": "Port of Spain", "region": "North America", "code": "TT"}, {"name": "United States", "capital": "Washington, D.C.", "region": "North America", "code": "US"}, {"name": "Argentina", "capital": "Buenos Aires", "region": "South America", "code": "AR"}, {"name": "Bolivia", "capital": "Sucre", "region": "South America", "code": "BO"}, {"name": "Brazil", "capital": "Brasilia", "region": "South America", "code": "BR"}, {"name": "Chile", "capital": "Santiago", "region": "South America", "code": "CL"}, {"name": "Colombia", "capital": "Bogota", "region": "South America", "code": "CO"}, {"name": "Ecuador", "capital": "Quito", "region": "South America", "code": "EC"}, {"name": "Guyana", "capital": "Georgetown", "region": "South America", "code": "GY"}, {"name": "Paraguay", "capital": "Asuncion", "region": "South America", "code": "PY"}, {"name": "Peru", "capital": "Lima", "region": "South America", "code": "PE"}, {"name": "Suriname", "capital": "Paramaribo", "region": "South America", "code": "SR"}, {"name": "Uruguay", "capital": "Montevideo", "region": "South America", "code": "UY"}, {"name": "Venezuela", "capital": "Caracas", "region": "South America", "code": "VE"}, {"name": "Australia", "capital": "Canberra", "region": "Oceania", "code": "AU"}, {"name": "Fiji", "capital": "Suva", "region": "Oceania", "code": "FJ"}, {"name": "New Zealand", "capital": "Wellington", "region": "Oceania", "code": "NZ"}, {"name": "Papua New Guinea", "capital": "Port Moresby", "region": "Oceania", "code": "PG"}, {"name": "Samoa", "capital": "Apia", "region": "Oceania", "code": "WS"}, {"name": "Solomon Islands", "capital": "Honiara", "region": "Oceania", "code": "SB"}, {"name": "Tonga", "capital": "Nuku'alofa", "region": "Oceania", "code": "TO"}, {"name": "Vanuatu", "capital": "Port Vila", "region": "Oceania", "code": "VU"}];
-
-    let region = "All countries";
-    let mode = "easy"; // easy | hard | even-harder
-    let quizSize = 10;
-    let questions = [];
-    let questionIndex = 0;
-    let score = 0;
-    let hasAnswered = false;
-    let quizStartTime = 0;
-    let timerInterval = null;
-
-    let stats = { played: 0, correct: 0, games: 0 };
-
-    const $ = (id) => document.getElementById(id);
-    const SCREEN_IDS = ["home", "setup", "play", "results", "stats"];
-
-    // Load saved statistics safely. A blocked/cleared localStorage won't break the quiz.
-    try {
-        stats = { ...stats, ...JSON.parse(localStorage.getItem("capitalGuesserStats") || "{}") };
-    } catch (error) {
-        console.warn("Saved quiz statistics could not be loaded.", error);
-    }
-
-    // ------------------------------------------------------------
-    // 2. Shared utility functions
-    // ------------------------------------------------------------
-
-    function showScreen(screenId) {
-        SCREEN_IDS.forEach((id) => {
-            $(id).classList.toggle("hidden", id !== screenId);
-        });
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function shuffle(items) {
-        return [...items].sort(() => Math.random() - 0.5);
-    }
-
-    // Convert an ISO country code (e.g. DK) into its flag emoji.
-    function flagEmoji(countryCode) {
-        if (!countryCode || countryCode.length !== 2) return "🌐";
-
-        return [...countryCode.toUpperCase()]
-            .map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0)))
-            .join("");
-    }
-
-    function formatTime(totalSeconds) {
-        const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-        const seconds = String(totalSeconds % 60).padStart(2, "0");
-        return `${minutes}:${seconds}`;
-    }
-
-    function stopTimer() {
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 3. Statistics
-    // ------------------------------------------------------------
-
-    function updateStatsDisplay() {
-        const accuracy = stats.played
-            ? Math.round((stats.correct / stats.played) * 100)
-            : 0;
-
-        $("home-played").textContent = stats.played;
-        $("home-correct").textContent = stats.correct;
-        $("home-accuracy").textContent = `${accuracy}%`;
-
-        $("stat-played").textContent = stats.played;
-        $("stat-correct").textContent = stats.correct;
-        $("stat-accuracy").textContent = `${accuracy}%`;
-        $("stat-games").textContent = `${stats.games} quizzes completed`;
-    }
-
-    function saveStats() {
-        try {
-            localStorage.setItem("capitalGuesserStats", JSON.stringify(stats));
-        } catch (error) {
-            console.warn("Quiz statistics could not be saved.", error);
-        }
-        updateStatsDisplay();
-    }
-
-    // ------------------------------------------------------------
-    // 4. Country data loading and region handling
-    // ------------------------------------------------------------
-
-    function getQuizRegion(country) {
-        if (country.region === "Americas") {
-            return country.subregion === "South America"
-                ? "South America"
-                : "North America";
-        }
-        return country.region;
-    }
-
-    function updateRegionCounts() {
-        document.querySelectorAll(".region").forEach((button) => {
-            const count = countries.filter((country) =>
-                button.dataset.region === "All countries" ||
-                country.region === button.dataset.region
-            ).length;
-
-            button.querySelector("small").textContent = `${count} countries`;
-        });
-    }
-
-    async function loadCountries() {
-        const status = $("dataset-status");
-
-        try {
-            const response = await fetch(API_URL);
-            if (!response.ok) throw new Error("Country dataset request failed.");
-
-            const apiCountries = await response.json();
-
-            const refreshedCountries = apiCountries
-                .filter((country) =>
-                    country.name?.common &&
-                    country.capital?.length &&
-                    country.cca2
-                )
-                .map((country) => {
-                    const countryName = country.name.common;
-
-                    return {
-                        name: countryName,
-                        capital: country.capital[0],
-                        // Preserve manually curated multiple-capital answers.
-                        acceptedCapitals: countryName === "South Africa"
-                            ? ["Pretoria", "Cape Town", "Bloemfontein"]
-                            : [country.capital[0]],
-                        region: getQuizRegion(country),
-                        code: country.cca2
-                    };
-                });
-
-            if (!refreshedCountries.length) {
-                throw new Error("The country dataset was empty.");
-            }
-
-            countries = refreshedCountries;
-            status.textContent =
-                `Public dataset loaded · ${countries.length} countries with listed capitals`;
-        } catch (error) {
-            // Keep the built-in list and allow the game to work offline.
-            status.textContent =
-                `Using built-in offline dataset · ${countries.length} countries available.`;
-            console.info("Using offline country data.", error);
-        }
-
-        updateRegionCounts();
-        $("start").disabled = countries.length === 0;
-    }
-
-    // ------------------------------------------------------------
-    // 5. Setup screen: region, difficulty and quiz size
-    // ------------------------------------------------------------
-
-    function selectRegion(button) {
-        region = button.dataset.region;
-        $("setup-title").textContent = region;
-
-        // Reset the quiz length whenever the player changes region.
-        quizSize = 10;
-        document.querySelectorAll(".size").forEach((sizeButton) => {
-            sizeButton.classList.toggle("active", sizeButton.dataset.size === "10");
-        });
-
-        showScreen("setup");
-    }
-
-    function selectMode(button) {
-        mode = button.dataset.mode;
-
-        document.querySelectorAll(".mode").forEach((modeButton) => {
-            modeButton.classList.toggle("active", modeButton === button);
-        });
-    }
-
-    function selectQuizSize(button) {
-        quizSize = button.dataset.size === "all"
-            ? "all"
-            : Number(button.dataset.size);
-
-        document.querySelectorAll(".size").forEach((sizeButton) => {
-            sizeButton.classList.toggle("active", sizeButton === button);
-        });
-    }
-
-    // ------------------------------------------------------------
-    // 6. Start a quiz and prepare the timer
-    // ------------------------------------------------------------
-
-    function startQuiz() {
-        const regionCountries = countries.filter((country) =>
-            region === "All countries" || country.region === region
-        );
-
-        if (!regionCountries.length) {
-            $("dataset-status").textContent =
-                "No countries are available for this region. Please refresh the page.";
-            showScreen("home");
-            return;
-        }
-
-        const shuffledCountries = shuffle(regionCountries);
-        const requestedCount = quizSize === "all"
-            ? shuffledCountries.length
-            : Math.min(quizSize, shuffledCountries.length);
-
-        questions = shuffledCountries.slice(0, requestedCount);
-        questionIndex = 0;
-        score = 0;
-        hasAnswered = false;
-        quizStartTime = Date.now();
-
-        $("play-region").textContent = region;
-
-        stopTimer();
-        $("timer-display").classList.toggle("hidden", !$("timer").checked);
-
-        if ($("timer").checked) {
-            timerInterval = setInterval(() => {
-                const elapsed = Math.floor((Date.now() - quizStartTime) / 1000);
-                $("timer-display").textContent = `Time: ${formatTime(elapsed)}`;
-            }, 1000);
-        }
-
-        showScreen("play");
-        renderQuestion();
-    }
-
-    // ------------------------------------------------------------
-    // 7. Answer controls for each difficulty
-    // ------------------------------------------------------------
-
-    function resetAnswerControls() {
-        $("options").innerHTML = "";
-        $("options").classList.toggle("hidden", mode !== "easy");
-
-        $("dropdown-answer").classList.toggle("hidden", mode !== "hard");
-        $("written").classList.toggle("hidden", mode !== "even-harder");
-
-        $("capital-search").value = "";
-        $("capital-search").disabled = false;
-        $("capital-search").setAttribute("aria-expanded", "false");
-        $("capital-suggestions").innerHTML = "";
-        $("capital-suggestions").classList.add("hidden");
-        $("submit-dropdown").disabled = false;
-
-        $("typed").value = "";
-        $("typed").disabled = false;
-        $("submit-written").disabled = false;
-
-        $("feedback").textContent = "";
-        $("next").classList.add("hidden");
-    }
-
-    function renderMultipleChoice(correctCapital) {
-        const otherCapitals = shuffle(
-            countries.filter((country) =>
-                country.capital.toLowerCase() !== correctCapital.toLowerCase()
-            )
-        )
-            .slice(0, 3)
-            .map((country) => country.capital);
-
-        shuffle([correctCapital, ...otherCapitals]).forEach((capital) => {
-            const button = document.createElement("button");
-            button.className = "answer";
-            button.textContent = capital;
-            button.addEventListener("click", () => submitAnswer(capital, button));
-            $("options").appendChild(button);
-        });
-    }
-
-    // Return unique capital names in alphabetical order for Hard mode.
-    function getSortedCapitals() {
-        const allAcceptedCapitals = countries.flatMap(getAcceptedCapitals);
-
-        return [...new Set(allAcceptedCapitals)]
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-    }
-
-    // Filter capital names live as the player types (prefix match).
-    function renderCapitalDropdown() {
-        const searchInput = $("capital-search");
-        const suggestionBox = $("capital-suggestions");
-        const query = searchInput.value.trim().toLocaleLowerCase();
-
-        suggestionBox.innerHTML = "";
-
-        // Keep the list closed until the player enters at least one character.
-        if (!query) {
-            suggestionBox.classList.add("hidden");
-            searchInput.setAttribute("aria-expanded", "false");
-            return;
-        }
-
-        const matches = getSortedCapitals().filter((capital) =>
-            capital.toLocaleLowerCase().startsWith(query)
-        );
-
-        if (!matches.length) {
-            const emptyMessage = document.createElement("div");
-            emptyMessage.className = "no-results";
-            emptyMessage.textContent = "No matching capitals found.";
-            suggestionBox.appendChild(emptyMessage);
-        } else {
-            matches.slice(0, 30).forEach((capital) => {
-                const option = document.createElement("button");
-                option.type = "button";
-                option.setAttribute("role", "option");
-                option.textContent = capital;
-
-                // Select on pointerdown so the input does not lose focus first.
-                option.addEventListener("pointerdown", (event) => {
-                    event.preventDefault();
-                    searchInput.value = capital;
-                    suggestionBox.classList.add("hidden");
-                    searchInput.setAttribute("aria-expanded", "false");
-                    searchInput.focus();
-                });
-
-                suggestionBox.appendChild(option);
-            });
-        }
-
-        suggestionBox.classList.remove("hidden");
-        searchInput.setAttribute("aria-expanded", "true");
-    }
-
-    // Enter submits a single exact suggestion; Escape closes the suggestion list.
-    function handleCapitalSearchKeydown(event) {
-        const suggestionBox = $("capital-suggestions");
-        const options = [...suggestionBox.querySelectorAll('button[role="option"]')];
-
-        if (event.key === "Escape") {
-            suggestionBox.classList.add("hidden");
-            $("capital-search").setAttribute("aria-expanded", "false");
-        } else if (event.key === "Enter") {
-            event.preventDefault();
-            if (options.length === 1) {
-                $("capital-search").value = options[0].textContent;
-                suggestionBox.classList.add("hidden");
-                $("capital-search").setAttribute("aria-expanded", "false");
-            } else {
-                submitDropdownAnswer();
-            }
-        }
-    }
-
-    function renderQuestion() {
-        hasAnswered = false;
-        const question = questions[questionIndex];
-
-        resetAnswerControls();
-
-        // Show the flag emoji beside the country name.
-        $("country").textContent = `${flagEmoji(question.code)}  ${question.name}`;
-
-        $("progress").textContent =
-            `Progress: ${questionIndex + 1} / ${questions.length}`;
-        $("score").textContent = `Score: ${score} / ${questionIndex}`;
-        $("progress-fill").style.width =
-            `${(questionIndex / questions.length) * 100}%`;
-
-        if (mode === "easy") {
-            renderMultipleChoice(question.capital);
-        } else if (mode === "hard") {
-            renderCapitalDropdown(); // Show live suggestions for capital names.
-        }
-        // Even Harder intentionally has no dropdown, hints or suggestions.
-        // The player must type the capital city from memory.
-    }
-
-    // ------------------------------------------------------------
-    // 8. Check answers and move to the next question
-    // ------------------------------------------------------------
-
-    // A country can have more than one accepted capital. Keep the primary
-    // capital in `capital` and list all valid answers in `acceptedCapitals`.
-    function getAcceptedCapitals(country) {
-        return country.acceptedCapitals?.length
-            ? country.acceptedCapitals
-            : [country.capital];
-    }
-
-    function submitAnswer(value, clickedButton = null) {
-        if (hasAnswered) return;
-
-        const question = questions[questionIndex];
-        const submittedAnswer = value.trim().toLocaleLowerCase();
-        const acceptedAnswers = getAcceptedCapitals(question)
-            .map((capital) => capital.toLocaleLowerCase());
-        const isCorrect = acceptedAnswers.includes(submittedAnswer);
-
-        hasAnswered = true;
-
-        if (isCorrect) score++;
-
-        stats.played++;
-        if (isCorrect) stats.correct++;
-        saveStats();
-
-        if (mode === "easy") {
-            document.querySelectorAll(".answer").forEach((button) => {
-                button.disabled = true;
-
-                if (button.textContent === question.capital) {
-                    button.classList.add("correct");
-                } else if (button === clickedButton) {
-                    button.classList.add("wrong");
-                }
-            });
-        } else if (mode === "hard") {
-            $("capital-search").disabled = true;
-            $("submit-dropdown").disabled = true;
-            $("capital-suggestions").classList.add("hidden");
-        } else {
-            $("typed").disabled = true;
-            $("submit-written").disabled = true;
-        }
-
-        const southAfricaExplanation = question.name === "South Africa"
-            ? " South Africa has three capitals: Pretoria (executive), Cape Town (legislative) and Bloemfontein (judicial)."
-            : "";
-
-        $("feedback").textContent = isCorrect
-            ? `✓ Correct! ${value.trim()}.${southAfricaExplanation}`
-            : `✕ Accepted answer${acceptedAnswers.length > 1 ? "s" : ""}: ${getAcceptedCapitals(question).join(", ")}.${southAfricaExplanation}`;
-
-        $("feedback").style.color = isCorrect ? "#a6e9b9" : "#ffc0b9";
-        $("score").textContent = `Score: ${score} / ${questionIndex + 1}`;
-
-        $("next").textContent = questionIndex === questions.length - 1
-            ? "See results →"
-            : "Next question →";
-
-        $("next").classList.remove("hidden");
-    }
-
-    function submitDropdownAnswer() {
-        const typedCapital = $("capital-search").value.trim();
-
-        if (!typedCapital) {
-            $("feedback").textContent = "Please type or select a capital city first.";
-            $("feedback").style.color = "#ffc0b9";
-            return;
-        }
-
-        $("capital-suggestions").classList.add("hidden");
-        $("capital-search").setAttribute("aria-expanded", "false");
-        submitAnswer(typedCapital);
-    }
-
-    function submitTypedAnswer() {
-        const typedCapital = $("typed").value.trim();
-
-        if (!typedCapital) {
-            $("feedback").textContent = "Please type an answer first.";
-            $("feedback").style.color = "#ffc0b9";
-            return;
-        }
-
-        submitAnswer(typedCapital);
-    }
-
-    function goToNextQuestion() {
-        if (!hasAnswered) return;
-
-        questionIndex++;
-
-        if (questionIndex >= questions.length) {
-            finishQuiz();
-        } else {
-            renderQuestion();
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 9. Results screen
-    // ------------------------------------------------------------
-
-    function finishQuiz() {
-        stopTimer();
-
-        const elapsedSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
-        const accuracy = Math.round((score / questions.length) * 100);
-
-        stats.games++;
-        saveStats();
-
-        $("result-score").textContent = `${score} / ${questions.length}`;
-        $("result-accuracy").textContent = `${accuracy}%`;
-        $("result-time").textContent = $("timer").checked
-            ? formatTime(elapsedSeconds)
-            : "—";
-
-        if (accuracy === 100) {
-            $("result-message").textContent =
-                "Perfect score! You know your capitals inside out.";
-        } else if (accuracy >= 75) {
-            $("result-message").textContent =
-                "Excellent work! Your geography knowledge is impressive.";
-        } else if (accuracy >= 50) {
-            $("result-message").textContent =
-                "Good effort! Keep exploring the world.";
-        } else {
-            $("result-message").textContent =
-                "Keep practising. Every capital you learn counts.";
-        }
-
-        showScreen("results");
-    }
-
-    // ------------------------------------------------------------
-    // 10. Event listeners: connect the interface to the functions
-    // ------------------------------------------------------------
-
-    document.querySelectorAll(".region").forEach((button) => {
-        button.addEventListener("click", () => selectRegion(button));
-    });
-
-    document.querySelectorAll(".mode").forEach((button) => {
-        button.addEventListener("click", () => selectMode(button));
-    });
-
-    document.querySelectorAll(".size").forEach((button) => {
-        button.addEventListener("click", () => selectQuizSize(button));
-    });
-
-    $("start").addEventListener("click", startQuiz);
-    $("back-home").addEventListener("click", () => showScreen("home"));
-    $("quit").addEventListener("click", () => {
-        stopTimer();
-        showScreen("home");
-    });
-
-    $("submit-dropdown").addEventListener("click", submitDropdownAnswer);
-
-    // Hard mode: refresh the sorted capital suggestions after every keystroke.
-    $("capital-search").addEventListener("input", renderCapitalDropdown);
-    $("capital-search").addEventListener("keydown", handleCapitalSearchKeydown);
-
-    $("submit-written").addEventListener("click", submitTypedAnswer);
-
-    $("typed").addEventListener("keydown", (event) => {
-        if (event.key === "Enter") submitTypedAnswer();
-    });
-
-    $("next").addEventListener("click", goToNextQuestion);
-
-    $("again").addEventListener("click", () => showScreen("setup"));
-    $("result-home").addEventListener("click", () => showScreen("home"));
-    // The brand at the top-left is the persistent route back to the home screen.
-    $("brand-home").addEventListener("click", (event) => {
-        event.preventDefault();
-        showScreen("home");
-    });
-
-    $("nav-stats").addEventListener("click", () => {
-        updateStatsDisplay();
-        showScreen("stats");
-    });
-
-    $("stats-home").addEventListener("click", () => showScreen("home"));
-
-    $("reset-stats").addEventListener("click", () => {
-        if (confirm("Reset all your quiz statistics?")) {
-            stats = { played: 0, correct: 0, games: 0 };
-            saveStats();
-        }
-    });
-
-    // ------------------------------------------------------------
-    // 11. Initial page setup
-    // ------------------------------------------------------------
-
-    updateStatsDisplay();
-    updateRegionCounts(); // Show fallback country counts immediately.
-    loadCountries();      // Refresh the list from the public dataset in the background.
-})();
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+ 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Guesser</title>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+ 
+<!-- Styles are grouped by page area: layout, setup, quiz, results and responsive rules. Button defaults are normalized globally so every screen uses the same visual baseline. -->
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<header><a class="brand-home" id="brand-home" href="#" aria-label="Capital Guessr home"><strong>🌐 <span style="color:#a8d6bd">CAPITAL GUESSR</span></strong></a><nav><button id="nav-stats">My Stats</button><button id="nav-badges">Badges</button><!-- External support link opens separately so the quiz stays available. --><a class="nav-link" href="https://buymeacoffee.com/dhirenpatnaik.446" target="_blank" rel="noopener noreferrer" aria-label="Fund this app on Buy Me a Coffee">Fund this app</a></nav></header>
+<main>
+<section id="home">
+ <div class="hero"><div class="eyebrow">How well do you know the world?</div><h1 class="serif">capital guesser</h1><p>Test your geography knowledge. Match countries with their capitals, explore continents and challenge yourself to get a perfect score.</p></div>
+ <div class="panel summary"><h2>🏆 Your geography challenge</h2><p>Choose a region, pick your quiz size and see how many capitals you know.</p><div class="stats-grid"><div class="stat"><strong id="home-played">0</strong><span>Played</span></div><div class="stat"><strong id="home-correct">0</strong><span>Correct</span></div><div class="stat"><strong id="home-accuracy">0%</strong><span>Accuracy</span></div></div></div>
+ 
+
+
+<div class="section-heading"><h2>Choose your region</h2><small>QUIZ CATEGORIES</small></div>
+ <div class="regions" id="regions">
+  <button class="panel region" data-region="All countries"><div class="emoji">🌍</div><strong>All countries</strong><small>Explore the world</small></button>
+  <button class="panel region" data-region="Africa"><div class="emoji">🌍</div><strong>Africa</strong><small>Discover African capitals</small></button>
+  <button class="panel region" data-region="Asia"><div class="emoji">🌏</div><strong>Asia</strong><small>Explore Asian capitals</small></button>
+  <button class="panel region" data-region="Europe"><div class="emoji">🏰</div><strong>Europe</strong><small>Explore European capitals</small></button>
+  <button class="panel region" data-region="North America"><div class="emoji">🌎</div><strong>North America</strong><small>Discover North America</small></button>
+  <button class="panel region" data-region="South America"><div class="emoji">🌎</div><strong>South America</strong><small>Explore South America</small></button>
+  <button class="panel region" data-region="Oceania"><div class="emoji">🏝️</div><strong>Oceania</strong><small>Discover island nations</small></button>
+ </div><p id="dataset-status">Loading public country and capital data…</p>
+</section>
+
+<section id="badges" class="setup hidden">
+ <button id="badges-home">← Home</button>
+ <div class="panel" style="margin-top:22px">
+<section class="badges-section" aria-labelledby="badges-title">
+ <div class="section-heading"><h2 id="badges-title">My Badges</h2><small>ACHIEVEMENTS</small></div>
+ <p class="badges-note">Your category and difficulty badges will be collected here.</p>
+ <div class="badges-grid">
+  <div class="badge-card"><strong>All countries</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Africa</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Asia</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Europe</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>North America</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>South America</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Oceania</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+ </div>
+</section>
+ </div>
+</section>
+
+<section id="setup" class="setup hidden"><button id="back-home">← Back to regions</button><div class="panel" style="margin-top:22px"><h2 id="setup-title">All countries</h2><p>Configure your geography challenge.</p><strong>Difficulty</strong><div class="controls"><button class="pill active mode" data-mode="easy">Easy (multiple choice)</button><button class="pill mode" data-mode="hard">Hard (dropdown)</button><button class="pill mode" data-mode="even-harder">Even Harder (no hints)</button></div><strong>Quiz size</strong><div class="controls" id="sizes"><button class="pill active size" data-size="10">10</button><button class="pill size" data-size="20">20</button><button class="pill size" data-size="25">25</button><button class="pill size" data-size="all">All</button></div><label><input type="checkbox" id="timer"> Display timer</label><div class="setup-footer"><button class="action" id="start">Start quiz →</button></div></div></section>
+<section id="play" class="play hidden"><button id="quit" style="display:block">← Exit quiz</button><h1 class="serif">capital guesser</h1><strong id="play-region"></strong><div class="meta"><span id="progress">Progress: 1 / 10</span><span id="score">Score: 0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="panel question"><div class="question-label">Identify the capital city of</div><div class="country" id="country">🇯🇵 Japan</div><div id="timer-display" class="hidden" style="margin-bottom:15px"></div><div class="answers" id="options"></div><!-- Hard mode autocomplete; Even Harder remains a plain, unsuggested text field. -->
+<div class="dropdown-answer hidden" id="dropdown-answer">
+  <div class="autocomplete">
+    <input id="capital-search" type="text" placeholder="Start typing a capital…" autocomplete="off" spellcheck="false"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="capital-suggestions"
+      aria-label="Search capital cities">
+    <div id="capital-suggestions" class="suggestions hidden" role="listbox"></div>
+  </div>
+  <button class="action" id="submit-dropdown">Submit</button>
+</div><div class="written hidden" id="written"><input id="typed" type="text" placeholder="Type the capital city…" autocomplete="off" spellcheck="false"><button class="action" id="submit-written">Submit</button></div><div class="feedback" id="feedback"></div><button class="action next hidden" id="next">Next question →</button></div></section>
+<section id="results" class="panel result hidden"><div style="font-size:48px">🏆</div><div class="eyebrow">Challenge completed</div><h1 class="serif" style="font-size:48px">Well played!</h1><div class="result-score" id="result-score">8 / 10</div><div id="result-message">Great geography knowledge!</div><div class="result-grid"><div class="stat"><strong id="result-accuracy">80%</strong><span>Accuracy</span></div><div class="stat"><strong id="result-time">—</strong><span>Time taken</span></div></div><button class="action" id="again">Play again →</button> <button class="pill" id="result-home">Home</button></section>
+<section id="stats" class="setup hidden"><button id="stats-home">← Home</button><div class="panel" style="margin-top:22px"><h2>My Stats</h2><div class="stats-grid"><div class="stat"><strong id="stat-played">0</strong><span>Questions attempted</span></div><div class="stat"><strong id="stat-correct">0</strong><span>Correct answers</span></div><div class="stat"><strong id="stat-accuracy">0%</strong><span>Accuracy</span></div></div><p id="stat-games">0 quizzes completed</p><button id="reset-stats" style="text-decoration:underline;font-size:12px">Reset stats</button></div></section>
+</main>
+<script src="script.js" defer></script>
+</body>
+</html>
