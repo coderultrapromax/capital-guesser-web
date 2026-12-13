@@ -67,6 +67,15 @@
         return `${minutes}:${seconds}`;
     }
 
+    // Show milliseconds on the one-time badge congratulations card.
+    function formatPreciseTime(milliseconds) {
+        const safeMilliseconds = Math.max(0, Math.floor(milliseconds));
+        const minutes = String(Math.floor(safeMilliseconds / 60000)).padStart(2, "0");
+        const seconds = String(Math.floor((safeMilliseconds % 60000) / 1000)).padStart(2, "0");
+        const millis = String(safeMilliseconds % 1000).padStart(3, "0");
+        return `${minutes}:${seconds}.${millis}`;
+    }
+
     function stopTimer() {
         if (timerInterval) {
             clearInterval(timerInterval);
@@ -651,8 +660,16 @@
     function finishQuiz() {
         stopTimer();
 
-        const elapsedSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
+        const elapsedMilliseconds = Date.now() - quizStartTime;
+        const elapsedSeconds = Math.floor(elapsedMilliseconds / 1000);
         const accuracy = Math.round((score / questions.length) * 100);
+
+        // A badge is new only when this is a perfect, full-category quiz
+        // and the player did not already own this category/difficulty badge.
+        const previousBadge = getBadgeRecord(region, mode);
+        const isPerfectFullCategoryQuiz =
+            questions.length === currentCategoryCountryCount && score === questions.length;
+        const newlyEarnedBadge = isPerfectFullCategoryQuiz && !previousBadge.achieved;
 
         stats.games++;
         recordBadgeQuiz(
@@ -686,7 +703,58 @@
                 "Keep practising. Every capital you learn counts.";
         }
 
+        // Configure the congratulatory card for the badge tier just unlocked.
+        const badgeNotice = $("new-badge-notice");
+        const badgeTier = {
+            easy: { label: "Bronze", image: "assets/badge-bronze.svg" },
+            hard: { label: "Silver", image: "assets/badge-silver.svg" },
+            "even-harder": { label: "Gold", image: "assets/badge-gold.svg" }
+        }[mode];
+
+        if (newlyEarnedBadge && badgeTier) {
+            $("result-badge-image").src = badgeTier.image;
+            $("result-badge-image").alt = `${badgeTier.label} badge earned`;
+            $("result-badge-title").textContent = `New badge earned: ${badgeTier.label}!`;
+            $("result-badge-time").textContent = `Best time: ${formatPreciseTime(elapsedMilliseconds)}`;
+            badgeNotice.classList.remove("hidden");
+            badgeNotice.classList.remove("badge-shine");
+            // Restart the brief shine animation whenever a new badge is earned.
+            void badgeNotice.offsetWidth;
+            badgeNotice.classList.add("badge-shine");
+        } else {
+            badgeNotice.classList.add("hidden");
+            badgeNotice.classList.remove("badge-shine");
+        }
+
+        $("share-status").textContent = "";
         showScreen("results");
+    }
+
+    // Share the completed result using the device's native share sheet where available.
+    async function shareResult() {
+        const shareText = `I scored ${score}/${questions.length} (${Math.round((score / questions.length) * 100)}%) in Capital Guessr — ${region}, ${mode === "even-harder" ? "Even Harder" : mode[0].toUpperCase() + mode.slice(1)} mode! Can you beat my score?`;
+        const shareData = {
+            title: "My Capital Guessr result",
+            text: shareText,
+            url: window.location.href
+        };
+
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+                $("share-status").textContent = "";
+            } else if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(`${shareText} ${shareData.url}`);
+                $("share-status").textContent = "Result copied. Share it with your friends!";
+            } else {
+                window.prompt("Copy your result and share it:", `${shareText} ${shareData.url}`);
+            }
+        } catch (error) {
+            // Closing the native share sheet is not an error worth showing.
+            if (error.name !== "AbortError") {
+                $("share-status").textContent = "Unable to share right now. Please try again.";
+            }
+        }
     }
 
     // ------------------------------------------------------------
@@ -726,8 +794,15 @@
 
     $("next").addEventListener("click", goToNextQuestion);
 
-    $("again").addEventListener("click", () => showScreen("setup"));
-    $("result-home").addEventListener("click", () => showScreen("home"));
+    // Back returns to the home/category selection screen; Retry repeats the same setup.
+    $("back-home-results").addEventListener("click", () => showScreen("home"));
+    $("retry-quiz").addEventListener("click", startQuiz);
+    $("share-result").addEventListener("click", shareResult);
+    $("view-badges-link").addEventListener("click", (event) => {
+        event.preventDefault();
+        renderBadges();
+        showScreen("badges");
+    });
     // The brand at the top-left is the persistent route back to the home screen.
     $("brand-home").addEventListener("click", (event) => {
         event.preventDefault();
