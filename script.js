@@ -23,14 +23,15 @@
     let quizStartTime = 0;
     let timerInterval = null;
 
-    let stats = { played: 0, correct: 0, games: 0 };
+    let stats = { played: 0, correct: 0, games: 0, badgeProgress: {} };
 
     const $ = (id) => document.getElementById(id);
-    const SCREEN_IDS = ["home", "setup", "play", "results", "stats", "badges"];
+    const SCREEN_IDS = ["home", "setup", "play", "results", "stats", "badges", "badge-detail"];
 
     // Load saved statistics safely. A blocked/cleared localStorage won't break the quiz.
     try {
         stats = { ...stats, ...JSON.parse(localStorage.getItem("capitalGuesserStats") || "{}") };
+        stats.badgeProgress = stats.badgeProgress || {};
     } catch (error) {
         console.warn("Saved quiz statistics could not be loaded.", error);
     }
@@ -98,6 +99,126 @@
             console.warn("Quiz statistics could not be saved.", error);
         }
         updateStatsDisplay();
+    }
+
+    // ------------------------------------------------------------
+    // 3A. Badge collection and per-badge progress
+    // ------------------------------------------------------------
+
+    const BADGE_CATEGORIES = [
+        "All countries", "Africa", "Asia", "Europe",
+        "North America", "South America", "Oceania"
+    ];
+    const BADGE_MODES = [
+        { id: "easy", label: "Easy" },
+        { id: "hard", label: "Hard" },
+        { id: "even-harder", label: "Even Harder" }
+    ];
+
+    let selectedBadge = { category: "All countries", mode: "easy" };
+
+    function badgeKey(category, difficulty) {
+        return `${category}::${difficulty}`;
+    }
+
+    function getBadgeRecord(category, difficulty) {
+        return stats.badgeProgress[badgeKey(category, difficulty)] || {
+            completions: 0,
+            achieved: false,
+            bestTime: null
+        };
+    }
+
+    function renderBadges() {
+        const grid = $("badges-grid");
+        if (!grid) return;
+
+        grid.innerHTML = "";
+
+        BADGE_CATEGORIES.forEach((category) => {
+            const card = document.createElement("article");
+            card.className = "badge-card";
+
+            const title = document.createElement("strong");
+            title.textContent = category;
+            card.appendChild(title);
+
+            const levels = document.createElement("div");
+            levels.className = "badge-levels";
+
+            BADGE_MODES.forEach((difficulty) => {
+                const record = getBadgeRecord(category, difficulty.id);
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = `badge-level${record.achieved ? " is-achieved" : ""}`;
+                item.setAttribute("aria-label", `${category}, ${difficulty.label} badge details`);
+
+                const image = document.createElement("img");
+                image.src = "assets/empty-shield.png";
+                image.alt = record.achieved ? "Badge achieved" : "Badge not yet achieved";
+                image.className = "badge-shield";
+                item.appendChild(image);
+
+                const label = document.createElement("span");
+                label.textContent = difficulty.label;
+                item.appendChild(label);
+
+                const state = document.createElement("small");
+                state.textContent = record.achieved ? "Achieved" : "Locked";
+                item.appendChild(state);
+
+                item.addEventListener("click", () => openBadgeDetails(category, difficulty.id));
+                levels.appendChild(item);
+            });
+
+            card.appendChild(levels);
+            grid.appendChild(card);
+        });
+    }
+
+    function openBadgeDetails(category, difficulty) {
+        selectedBadge = { category, mode: difficulty };
+        const modeLabel = BADGE_MODES.find((item) => item.id === difficulty)?.label || difficulty;
+        const record = getBadgeRecord(category, difficulty);
+
+        $("detail-badge-title").textContent = `${category} · ${modeLabel}`;
+        $("detail-badge-status").textContent = record.achieved ? "✓ Badge achieved" : "○ Not yet achieved";
+        $("detail-badge-status").classList.toggle("achieved", record.achieved);
+        $("detail-completions").textContent = record.completions;
+        $("detail-best-time").textContent = record.bestTime === null ? "—" : formatTime(record.bestTime);
+
+        $("detail-badge-reason").textContent = record.achieved
+            ? `You earned this badge by answering every question correctly in a complete ${category} quiz on ${modeLabel} difficulty.`
+            : `To earn this badge, complete a quiz containing every available country in ${category} on ${modeLabel} difficulty and answer 100% of the questions correctly in that single attempt.`;
+
+        $("detail-badge-image").alt = record.achieved
+            ? `${category} ${modeLabel} badge achieved`
+            : `${category} ${modeLabel} badge not yet achieved`;
+
+        showScreen("badge-detail");
+    }
+
+    function recordBadgeQuiz(category, difficulty, questionCount, categoryCountryCount, correctCount, elapsedSeconds) {
+        const key = badgeKey(category, difficulty);
+        const previous = getBadgeRecord(category, difficulty);
+        const fullCategoryQuiz = questionCount === categoryCountryCount;
+        const perfectFullQuiz = fullCategoryQuiz && correctCount === questionCount;
+
+        stats.badgeProgress[key] = {
+            completions: previous.completions + 1,
+            achieved: previous.achieved || perfectFullQuiz,
+            bestTime: perfectFullQuiz
+                ? (previous.bestTime === null ? elapsedSeconds : Math.min(previous.bestTime, elapsedSeconds))
+                : previous.bestTime,
+            achievedAt: previous.achievedAt || (perfectFullQuiz ? new Date().toISOString() : null)
+        };
+    }
+
+    function refreshBadgeCollection() {
+        renderBadges();
+        if ($("badge-detail") && !$("badge-detail").classList.contains("hidden")) {
+            openBadgeDetails(selectedBadge.category, selectedBadge.mode);
+        }
     }
 
     // ------------------------------------------------------------
@@ -223,6 +344,7 @@
             return;
         }
 
+        currentCategoryCountryCount = regionCountries.length;
         const shuffledCountries = shuffle(regionCountries);
         const requestedCount = quizSize === "all"
             ? shuffledCountries.length
@@ -509,7 +631,16 @@
         const accuracy = Math.round((score / questions.length) * 100);
 
         stats.games++;
+        recordBadgeQuiz(
+            region,
+            mode,
+            questions.length,
+            currentCategoryCountryCount,
+            score,
+            elapsedSeconds
+        );
         saveStats();
+        refreshBadgeCollection();
 
         $("result-score").textContent = `${score} / ${questions.length}`;
         $("result-accuracy").textContent = `${accuracy}%`;
@@ -585,14 +716,15 @@
     });
 
     // Open the dedicated Badges page from the header navigation.
-    $("nav-badges").addEventListener("click", () => showScreen("badges"));
+    $("nav-badges").addEventListener("click", () => { renderBadges(); showScreen("badges"); });
     $("badges-home").addEventListener("click", () => showScreen("home"));
+    $("badge-detail-back").addEventListener("click", () => { renderBadges(); showScreen("badges"); });
 
     $("stats-home").addEventListener("click", () => showScreen("home"));
 
     $("reset-stats").addEventListener("click", () => {
         if (confirm("Reset all your quiz statistics?")) {
-            stats = { played: 0, correct: 0, games: 0 };
+            stats = { played: 0, correct: 0, games: 0, badgeProgress: {} };
             saveStats();
         }
     });
