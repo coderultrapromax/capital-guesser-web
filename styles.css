@@ -20,14 +20,14 @@ button{
   -webkit-tap-highlight-color:transparent;
 }
 /* Header and navigation buttons share a subtle outlined treatment. */
-nav button,#back-home,#quit,#stats-home,.nav-link{
+nav button,#back-home,#quit,#stats-home,#badges-home,.nav-link{
   background:#2b4350;
   border:1px solid #607b83;
   border-radius:10px;
   padding:9px 16px;
   color:var(--mint);
 }
-nav button:hover,#back-home:hover,#quit:hover,#stats-home:hover,.nav-link:hover{
+nav button:hover,#back-home:hover,#quit:hover,#stats-home:hover,#badges-home:hover,.nav-link:hover{
   background:#3b5964;
   border-color:var(--accent);
 }
