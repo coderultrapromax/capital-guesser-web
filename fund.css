@@ -1,0 +1,138 @@
+/* Capital Guessr — dedicated Fund This App page.
+   Colours and surfaces follow the existing deep blue/teal + mint app theme. */
+:root {
+  --bg: #172a35;
+  --bg-deep: #10252d;
+  --panel: #1d3b3b;
+  --panel-light: #274c46;
+  --mint: #d0ebdf;
+  --muted: #b9d9cd;
+  --accent: #8cbea8;
+  --line: rgba(151, 196, 174, .42);
+  --soft: rgba(9, 25, 29, .38);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--mint);
+  background:
+    radial-gradient(ellipse at 78% 20%, rgba(72, 124, 102, .20), transparent 34%),
+    radial-gradient(ellipse at 15% 75%, rgba(35, 90, 82, .18), transparent 35%),
+    linear-gradient(145deg, #1c2b3b, #102e3d 55%, #10272d);
+  font-family: Arial, Helvetica, sans-serif;
+}
+a { color: inherit; }
+.fund-header {
+  max-width: 1160px; margin: auto; padding: 22px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  border-bottom: 1px solid rgba(177, 213, 196, .22);
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 800; letter-spacing: .08em; }
+.brand-globe { display: grid; place-items: center; width: 42px; height: 42px; border: 1.5px solid var(--accent); border-radius: 50%; font-size: 29px; line-height: 1; color: var(--accent); }
+.fund-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.fund-header nav a { padding: 10px 14px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: 14px; transition: .2s ease; }
+.fund-header nav a:hover { background: rgba(148, 196, 172, .12); color: white; }
+.fund-header nav .nav-current { background: var(--mint); color: #17352e; font-weight: 700; }
+.fund-main { max-width: 1100px; margin: auto; padding: 0 28px 48px; }
+.fund-hero { min-height: 370px; position: relative; display: flex; align-items: center; padding: 55px 12px 30px; overflow: hidden; }
+.hero-copy { max-width: 590px; position: relative; z-index: 2; }
+.eyebrow { color: #91bca9; text-transform: uppercase; letter-spacing: .2em; font-size: 11px; font-weight: 700; }
+.fund-hero h1 { font-size: clamp(46px, 6.8vw, 76px); line-height: .99; letter-spacing: -.055em; margin: 18px 0; color: #eff8f2; }
+.fund-hero h1 span { color: #a8d6bd; }
+.fund-hero p { max-width: 530px; color: var(--muted); font-size: 17px; line-height: 1.65; margin: 0; }
+.hero-art { position: absolute; right: 10px; top: 25px; width: 430px; height: 300px; opacity: .58; pointer-events: none; }
+.globe { position: absolute; right: 54px; bottom: 5px; width: 255px; height: 255px; border: 1px solid rgba(172, 218, 194, .58); border-radius: 50%; display: grid; place-items: center; font-size: 170px; filter: grayscale(1); background: radial-gradient(circle at 35% 30%, rgba(150, 204, 174, .18), transparent 60%); box-shadow: inset -20px -20px 55px rgba(0,0,0,.3), 0 0 55px rgba(104, 167, 132, .1); }
+.orbit { position: absolute; border: 1px solid rgba(172, 218, 194, .34); border-radius: 50%; transform: rotate(-22deg); }
+.orbit-one { width: 410px; height: 125px; right: -10px; top: 100px; }
+.orbit-two { width: 360px; height: 90px; right: 10px; top: 115px; transform: rotate(25deg); }
+.landmark { position: absolute; color: #c4e5d2; font-size: 60px; }
+.landmark-one { top: 4px; right: 245px; }
+.landmark-two { top: 45px; right: 70px; font-size: 35px; }
+.coordinate { position: absolute; bottom: 10px; right: 0; font-size: 10px; letter-spacing: .2em; color: #a8d6bd; }
+.support-reasons { position: relative; z-index: 2; display: flex; gap: 28px; margin: 10px 0 32px; padding: 19px 8px 25px; border-bottom: 1px solid var(--line); }
+.support-reasons > div { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 25px; border-right: 1px solid var(--line); }
+.support-reasons > div:last-child { border: 0; }
+.reason-icon { font-size: 29px; color: #b2dfc6; }
+.support-reasons strong, .support-reasons small { display: block; }
+.support-reasons strong { font-size: 13px; color: #e6f3eb; }
+.support-reasons small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.payment-card {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px;
+  padding: 28px; margin: 22px 0; border: 1px solid var(--line); border-radius: 22px;
+  background: linear-gradient(125deg, rgba(36, 75, 66, .58), rgba(17, 43, 47, .78));
+  box-shadow: 0 14px 40px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.025);
+}
+.card-icon { border-right: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: center; padding: 4px 24px 4px 0; color: #a8d6bd; font-size: 54px; line-height: 1; }
+.payment-content { min-width: 0; }
+.payment-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.payment-heading h2 { margin: 6px 0 5px; font-size: 29px; color: #eff8f2; letter-spacing: -.025em; }
+.payment-heading p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.method-tag { flex: 0 0 auto; border: 1px solid rgba(146, 199, 170, .42); color: #b5e2c8; padding: 7px 10px; border-radius: 30px; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.muted-tag { color: #b7c7bf; border-color: rgba(183,199,191,.3); }
+.upi-layout { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 28px; margin-top: 22px; }
+.qr-panel { padding-right: 25px; border-right: 1px solid var(--line); text-align: center; }
+.qr-placeholder { width: 160px; height: 160px; margin: auto; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed rgba(166, 211, 184, .55); border-radius: 15px; background: rgba(6, 23, 27, .32); color: var(--muted); }
+.qr-symbol { font-size: 44px; color: #a8d6bd; line-height: 1; }
+.qr-placeholder strong { font-size: 12px; }
+.qr-placeholder small { font-size: 10px; line-height: 1.35; }
+.upi-qr-image { display: block; width: 160px; height: 160px; object-fit: contain; margin: auto; padding: 8px; background: white; border-radius: 12px; }
+.qr-caption { color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+.upi-actions { display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+.app-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.upi-app { min-height: 112px; padding: 12px 8px; border: 1px solid rgba(154, 197, 174, .42); border-radius: 15px; background: rgba(7, 27, 30, .3); color: var(--mint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: .18s ease; }
+.upi-app:enabled:hover { transform: translateY(-3px); border-color: #a8d6bd; background: rgba(110, 164, 133, .18); }
+.upi-app:disabled { opacity: .58; cursor: not-allowed; }
+.app-mark { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 50%; font-weight: 800; font-size: 19px; background: #314b5a; color: white; }
+.phonepe-mark { background: #5d3ca3; } .gpay-mark { background: #2d6b57; } .paytm-mark { background: #1c617a; } .any-mark { background: #42665b; }
+.upi-app strong { font-size: 12px; } .upi-app small { font-size: 9px; color: #b7d2c5; text-align: center; }
+.upi-id-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 15px; border: 1px solid rgba(154, 197, 174, .35); border-radius: 13px; background: rgba(5, 20, 24, .28); }
+.field-label { display: block; color: #91bca9; font-size: 9px; letter-spacing: .15em; margin-bottom: 5px; }
+.upi-id-row strong { font-size: 13px; color: #e3f2e9; overflow-wrap: anywhere; }
+.copy-button { border: 1px solid var(--accent); background: rgba(140,190,168,.14); color: var(--mint); border-radius: 9px; padding: 8px 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.copy-button:disabled { opacity: .45; cursor: not-allowed; }
+.setup-note { color: #a9c5b7; font-size: 11px; margin: -7px 0 0; line-height: 1.45; }
+.bank-placeholder { display: flex; align-items: center; gap: 18px; padding: 18px; margin-top: 18px; border: 1px dashed rgba(154,197,174,.34); border-radius: 14px; background: rgba(5,20,24,.2); }
+.bank-placeholder-icon { font-size: 32px; color: #a8d6bd; }
+.bank-placeholder strong { font-size: 14px; }
+.bank-placeholder p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.coffee-card { align-items: center; }
+.coffee-icon { font-size: 48px; }
+.coffee-button { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 13px 20px; border-radius: 12px; background: var(--mint); color: #17352e; text-decoration: none; font-weight: 800; box-shadow: 0 8px 22px rgba(0,0,0,.16); transition: .18s ease; }
+.coffee-button:hover { transform: translateY(-2px); background: #e6f5ec; }
+.coffee-button > span:first-child { font-size: 20px; } .external-icon { font-size: 17px; }
+.fund-footer { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 30px 0 5px; color: #c0d9cc; }
+.fund-footer span { height: 1px; flex: 1; background: var(--line); }
+.fund-footer p { font-size: 14px; text-align: center; } .fund-footer b { color: #a8d6bd; font-size: 18px; margin-left: 5px; }
+.hidden { display: none !important; }
+@media (max-width: 760px) {
+  .fund-header { align-items: flex-start; flex-direction: column; padding: 18px 20px; }
+  .fund-header nav { width: 100%; justify-content: flex-start; gap: 4px; }
+  .fund-header nav a { padding: 9px 10px; font-size: 12px; }
+  .fund-main { padding: 0 18px 35px; }
+  .fund-hero { min-height: 370px; padding: 45px 4px 20px; }
+  .hero-copy { max-width: 100%; }
+  .hero-art { right: -145px; top: 80px; opacity: .23; }
+  .fund-hero p { max-width: 500px; font-size: 15px; }
+  .support-reasons { gap: 12px; }
+  .support-reasons > div { padding-right: 12px; gap: 7px; }
+  .reason-icon { font-size: 22px; }
+  .support-reasons strong { font-size: 11px; } .support-reasons small { font-size: 10px; }
+  .payment-card { grid-template-columns: 58px minmax(0,1fr); gap: 16px; padding: 20px 16px; }
+  .card-icon { font-size: 35px; padding-right: 13px; }
+  .upi-layout { grid-template-columns: 1fr; gap: 18px; }
+  .qr-panel { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 18px; }
+  .app-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 430px) {
+  .brand { font-size: 13px; }
+  .fund-hero h1 { font-size: 47px; }
+  .support-reasons { flex-wrap: wrap; }
+  .support-reasons > div { width: calc(50% - 8px); border: 0; }
+  .payment-card { grid-template-columns: 1fr; gap: 12px; }
+  .card-icon { display: none; }
+  .payment-heading h2 { font-size: 24px; }
+  .method-tag { font-size: 8px; }
+  .upi-id-row { align-items: flex-start; }
+  .fund-footer { gap: 10px; }
+  .fund-footer p { font-size: 12px; }
+}

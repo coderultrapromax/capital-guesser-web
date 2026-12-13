@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142b2c">
+  <meta name="description" content="Support Capital Guessr and help keep this free geography quiz growing.">
+  <title>Fund This App | Capital Guessr</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fund.css">
+</head>
+<body>
+  <header class="fund-header">
+    <a class="brand" href="index.html" aria-label="Capital Guessr home"><span class="brand-globe">◎</span><span>CAPITAL GUESSR</span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Play</a>
+      <a href="index.html#stats">My Stats</a>
+      <a href="index.html#badges">Badges</a>
+      <a class="nav-current" href="fund.html" aria-current="page">Fund This App</a>
+    </nav>
+  </header>
+
+  <main class="fund-main">
+    <section class="fund-hero">
+      <div class="hero-copy">
+        <div class="eyebrow">KEEP THE WORLD CURIOUS</div>
+        <h1>Support<br><span>Capital Guessr.</span></h1>
+        <p>A little support goes a long way in keeping this free geography quiz alive, improving it and bringing more countries and features to the game.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="globe">🌍</div>
+        <span class="landmark landmark-one">⌁</span><span class="landmark landmark-two">✦</span>
+        <span class="coordinate">0° 00′ 00″</span>
+      </div>
+      <div class="support-reasons">
+        <div><span class="reason-icon">↗</span><span><strong>Helps cover</strong><small>Hosting costs</small></span></div>
+        <div><span class="reason-icon">✦</span><span><strong>Supports future</strong><small>Features &amp; countries</small></span></div>
+        <div><span class="reason-icon">♡</span><span><strong>Keeps the app</strong><small>Free for everyone</small></span></div>
+      </div>
+    </section>
+
+    <section class="payment-card upi-card" aria-labelledby="upi-title">
+      <div class="card-icon">⌁</div>
+      <div class="payment-content">
+        <div class="payment-heading">
+          <div><div class="eyebrow">INDIA</div><h2 id="upi-title">UPI payments</h2><p>Choose your preferred UPI app or scan the QR code.</p></div>
+          <span class="method-tag">INSTANT</span>
+        </div>
+        <div class="upi-layout">
+          <div class="qr-panel">
+            <div class="qr-placeholder" id="qr-placeholder">
+              <span class="qr-symbol">▦</span>
+              <strong>QR code coming soon</strong>
+              <small>Your UPI QR will appear here once configured.</small>
+            </div>
+            <img id="upi-qr-image" class="upi-qr-image hidden" alt="Capital Guessr UPI payment QR code">
+            <p class="qr-caption">Scan using any UPI app</p>
+          </div>
+          <div class="upi-actions">
+            <div class="app-grid">
+              <button class="upi-app" data-upi-app="phonepe" type="button" disabled>
+                <span class="app-mark phonepe-mark">पे</span><strong>PhonePe</strong><small>Pay with PhonePe</small>
+              </button>
+              <button class="upi-app" data-upi-app="gpay" type="button" disabled>
+                <span class="app-mark gpay-mark">G</span><strong>Google Pay</strong><small>Pay with GPay</small>
+              </button>
+              <button class="upi-app" data-upi-app="paytm" type="button" disabled>
+                <span class="app-mark paytm-mark">P</span><strong>Paytm</strong><small>Pay with Paytm</small>
+              </button>
+              <button class="upi-app" data-upi-app="any" type="button" disabled>
+                <span class="app-mark any-mark">⌗</span><strong>Other UPI app</strong><small>Choose installed app</small>
+              </button>
+            </div>
+            <div class="upi-id-row">
+              <div><span class="field-label">YOUR UPI ID</span><strong id="upi-id-display">To be added</strong></div>
+              <button id="copy-upi" class="copy-button" type="button" disabled>Copy ID</button>
+            </div>
+            <p class="setup-note" id="upi-note">UPI payments will be enabled after you add your UPI ID and QR code.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="payment-card bank-card" aria-labelledby="bank-title">
+      <div class="card-icon">▤</div>
+      <div class="payment-content bank-content">
+        <div class="payment-heading">
+          <div><div class="eyebrow">DIRECT TRANSFER</div><h2 id="bank-title">Bank transfer</h2><p>For supporters who prefer net banking.</p></div>
+          <span class="method-tag muted-tag">COMING LATER</span>
+        </div>
+        <div class="bank-placeholder">
+          <span class="bank-placeholder-icon">⌂</span>
+          <div><strong>Bank details will be available here.</strong><p>We'll add account details when direct bank transfers are ready.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="payment-card coffee-card" aria-labelledby="coffee-title">
+      <div class="card-icon coffee-icon">☕</div>
+      <div class="payment-content coffee-content">
+        <div class="payment-heading">
+          <div><div class="eyebrow">FOR EVERYWHERE ELSE</div><h2 id="coffee-title">Buy Me a Coffee</h2><p>Supporting from outside India? You can contribute internationally here.</p></div>
+          <span class="method-tag">INTERNATIONAL</span>
+        </div>
+        <a class="coffee-button" href="https://buymeacoffee.com/dhirenpatnaik.446" target="_blank" rel="noopener noreferrer">
+          <span>☕</span> Buy me a coffee <span class="external-icon">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="fund-footer"><span></span><p>Thank you for helping keep Capital Guessr growing. <b>♡</b></p><span></span></footer>
+  </main>
+  <script src="fund.js" defer></script>
+</body>
+</html>
