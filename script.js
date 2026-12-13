@@ -685,9 +685,8 @@
 
         $("result-score").textContent = `${score} / ${questions.length}`;
         $("result-accuracy").textContent = `${accuracy}%`;
-        $("result-time").textContent = $("timer").checked
-            ? formatTime(elapsedSeconds)
-            : "—";
+        // Always show the total quiz duration, even when the optional on-question timer is off.
+        $("result-time").textContent = formatPreciseTime(elapsedMilliseconds);
 
         if (accuracy === 100) {
             $("result-message").textContent =
