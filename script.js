@@ -573,7 +573,11 @@
 
     $("again").addEventListener("click", () => showScreen("setup"));
     $("result-home").addEventListener("click", () => showScreen("home"));
-    $("nav-home").addEventListener("click", () => showScreen("home"));
+    // The brand at the top-left is the persistent route back to the home screen.
+    $("brand-home").addEventListener("click", (event) => {
+        event.preventDefault();
+        showScreen("home");
+    });
 
     $("nav-stats").addEventListener("click", () => {
         updateStatsDisplay();
