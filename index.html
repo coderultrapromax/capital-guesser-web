@@ -113,14 +113,39 @@
   </div>
 </section>
 <section id="results" class="panel result hidden">
-  <div style="font-size:48px">🏆</div><div class="eyebrow">Challenge completed</div>
-  <h1 class="serif" style="font-size:48px">Well played!</h1>
-  <div class="result-score" id="result-score">8 / 10</div><div id="result-message">Great geography knowledge!</div>
+  <div class="result-trophy" aria-hidden="true">🏆</div>
+  <div class="eyebrow">Challenge completed</div>
+  <h1 class="serif result-heading">Well played!</h1>
+  <div class="result-score" id="result-score">8 / 10</div>
+  <div id="result-message">Great geography knowledge!</div>
   <div class="result-grid">
     <div class="stat"><strong id="result-accuracy">80%</strong><span>Accuracy</span></div>
     <div class="stat"><strong id="result-time">—</strong><span>Time taken</span></div>
   </div>
-  <button class="action" id="again">Play again →</button> <button class="pill" id="result-home">Home</button>
+
+  <!-- This panel appears only when this quiz unlocks a new category/difficulty badge. -->
+  <div id="new-badge-notice" class="new-badge-notice hidden" role="status" aria-live="polite">
+    <img id="result-badge-image" src="assets/badge-bronze.svg" alt="Newly earned badge">
+    <strong id="result-badge-title">New badge earned: Bronze!</strong>
+    <span id="result-badge-time">Best time: 00:00.000</span>
+    <a href="#" id="view-badges-link">View your badges</a>
+  </div>
+
+  <div class="result-actions">
+    <button class="action" id="back-home-results">← Back</button>
+    <button class="action" id="retry-quiz">Retry ↻</button>
+  </div>
+
+  <div class="result-share">
+    <strong>Share your result!</strong>
+    <button class="action share-button" id="share-result">♧ Share</button>
+    <span id="share-status" class="share-status" aria-live="polite"></span>
+  </div>
+
+  <div class="result-support">
+    <strong>Help us stay ad-free!</strong>
+    <a class="coffee-button" href="https://buymeacoffee.com/dhirenpatnaik.446" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee!</a>
+  </div>
 </section>
 <section id="stats" class="setup hidden">
   <button id="stats-home">← Home</button>
