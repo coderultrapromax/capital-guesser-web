@@ -180,3 +180,196 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
   .result-actions { gap: 6px; }
   .result-actions .action { padding: 9px 6px; font-size: 12px; }
 }
+
+
+/* ------------------------------------------------------------
+   Viewport-fit results layout.
+   Prioritise showing the full result, including the support link,
+   without scrolling on a typical 900px-high desktop viewport.
+   ------------------------------------------------------------ */
+.result {
+  margin: 4px auto 8px;
+  padding: 13px 20px 14px;
+}
+
+.result-trophy {
+  font-size: 29px;
+  line-height: 1;
+  margin: 0 0 2px;
+}
+
+.result .eyebrow {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.result-heading {
+  font-size: 34px !important;
+  line-height: 1.05;
+  margin: 4px 0 6px;
+}
+
+.new-badge-notice {
+  margin: 3px 0 6px;
+  padding: 4px 10px 6px;
+  gap: 2px;
+}
+
+.new-badge-notice img {
+  width: 70px;
+  height: 76px;
+  margin: -3px 0 0;
+}
+
+.new-badge-notice strong {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.new-badge-notice span,
+.new-badge-notice a {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.result-score {
+  font-size: 29px;
+  line-height: 1;
+  margin: 5px 0 3px;
+}
+
+#result-message {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.result-grid {
+  margin: 8px 0;
+  gap: 8px;
+}
+
+.result-grid .stat {
+  padding: 8px 10px;
+}
+
+.result-grid strong {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.result-grid .stat span {
+  font-size: 11px;
+}
+
+.result-actions {
+  margin: 8px 0 2px;
+  gap: 8px;
+}
+
+.result-actions .action {
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.share-status {
+  min-height: 0;
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+.result-support {
+  margin-top: 4px;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.coffee-button {
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+@media (max-width: 700px) {
+  .result {
+    margin: 4px auto 8px;
+    padding: 12px 14px;
+  }
+
+  .result-heading {
+    font-size: 31px !important;
+  }
+
+  .new-badge-notice img {
+    width: 66px;
+    height: 72px;
+  }
+
+  .result-grid .stat {
+    padding: 8px 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .result {
+    padding: 11px 10px 12px;
+  }
+
+  .result-heading {
+    font-size: 29px !important;
+  }
+
+  .result-actions {
+    gap: 5px;
+  }
+
+  .result-actions .action {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+
+  .new-badge-notice img {
+    width: 60px;
+    height: 66px;
+  }
+}
+
+/* Short screens get an even tighter vertical rhythm. */
+@media (max-height: 850px) {
+  .result {
+    margin-top: 2px;
+    margin-bottom: 4px;
+    padding-top: 9px;
+    padding-bottom: 10px;
+  }
+
+  .result-heading {
+    margin-top: 2px;
+    margin-bottom: 4px;
+  }
+
+  .new-badge-notice {
+    margin-top: 2px;
+    margin-bottom: 4px;
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .new-badge-notice img {
+    width: 62px;
+    height: 66px;
+  }
+
+  .result-grid {
+    margin: 6px 0;
+  }
+
+  .result-actions {
+    margin-top: 6px;
+  }
+
+  .result-support {
+    margin-top: 3px;
+  }
+}
