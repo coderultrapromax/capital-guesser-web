@@ -15,12 +15,27 @@
 
 </head>
 <body>
-<header><strong>🌐 <span style="color:#a8d6bd">WORLD QUIZ</span></strong><nav><button id="nav-home">Start</button><button id="nav-stats">My Stats</button><!-- External support link opens separately so the quiz stays available. --><a class="nav-link" href="https://buymeacoffee.com/dhirenpatnaik.446" target="_blank" rel="noopener noreferrer" aria-label="Fund this app on Buy Me a Coffee">Fund this app</a></nav></header>
+<header><a class="brand-home" id="brand-home" href="#" aria-label="Capital Guessr home"><strong>🌐 <span style="color:#a8d6bd">CAPITAL GUESSR</span></strong></a><nav><button id="nav-stats">My Stats</button><!-- External support link opens separately so the quiz stays available. --><a class="nav-link" href="https://buymeacoffee.com/dhirenpatnaik.446" target="_blank" rel="noopener noreferrer" aria-label="Fund this app on Buy Me a Coffee">Fund this app</a></nav></header>
 <main>
 <section id="home">
  <div class="hero"><div class="eyebrow">How well do you know the world?</div><h1 class="serif">capital guesser</h1><p>Test your geography knowledge. Match countries with their capitals, explore continents and challenge yourself to get a perfect score.</p></div>
  <div class="panel summary"><h2>🏆 Your geography challenge</h2><p>Choose a region, pick your quiz size and see how many capitals you know.</p><div class="stats-grid"><div class="stat"><strong id="home-played">0</strong><span>Played</span></div><div class="stat"><strong id="home-correct">0</strong><span>Correct</span></div><div class="stat"><strong id="home-accuracy">0%</strong><span>Accuracy</span></div></div></div>
- <div class="section-heading"><h2>Choose your region</h2><small>QUIZ CATEGORIES</small></div>
+ 
+<section class="badges-section" aria-labelledby="badges-title">
+ <div class="section-heading"><h2 id="badges-title">My Badges</h2><small>ACHIEVEMENTS</small></div>
+ <p class="badges-note">Your category and difficulty badges will be collected here.</p>
+ <div class="badges-grid">
+  <div class="badge-card"><strong>All countries</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Africa</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Asia</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Europe</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>North America</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>South America</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+  <div class="badge-card"><strong>Oceania</strong><div class="badge-levels"><span><i></i>Easy</span><span><i></i>Hard</span><span><i></i>Even Harder</span></div></div>
+ </div>
+</section>
+
+<div class="section-heading"><h2>Choose your region</h2><small>QUIZ CATEGORIES</small></div>
  <div class="regions" id="regions">
   <button class="panel region" data-region="All countries"><div class="emoji">🌍</div><strong>All countries</strong><small>Explore the world</small></button>
   <button class="panel region" data-region="Africa"><div class="emoji">🌍</div><strong>Africa</strong><small>Discover African capitals</small></button>
