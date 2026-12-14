@@ -553,3 +553,31 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
   .badge-history-table td { padding: 9px 5px; }
   .badge-detail-panel { padding: 18px 12px; }
 }
+
+
+/* Two-step answer submission: selection is distinct from evaluation. */
+.answer.selected {
+  background: #607f75;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #9bcbb333;
+  color: #ffffff;
+}
+.answer.selected:hover:not(:disabled) {
+  background: #607f75;
+}
+.submit-answer {
+  display: block;
+  min-width: 170px;
+  margin: 16px auto 0;
+}
+.action:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.action:disabled:hover {
+  background: transparent;
+  color: #c9e8d8;
+}
+
