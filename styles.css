@@ -581,3 +581,16 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
   color: #c9e8d8;
 }
 
+
+/* One deliberate action button: Submit answer, then Next question. */
+#answer-action {
+  display: block;
+  min-width: 190px;
+  margin: 16px auto 0;
+}
+
+#answer-action:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
