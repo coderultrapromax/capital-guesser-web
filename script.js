@@ -21,6 +21,7 @@
     let questionIndex = 0;
     let score = 0;
     let hasAnswered = false;
+    let selectedEasyAnswer = null; // Easy mode answer awaiting explicit submission.
     let quizStartTime = 0;
     let timerInterval = null;
 
@@ -612,6 +613,9 @@
     function resetAnswerControls() {
         $("options").innerHTML = "";
         $("options").classList.toggle("hidden", mode !== "easy");
+        $("submit-easy").classList.toggle("hidden", mode !== "easy");
+        $("submit-easy").disabled = true;
+        selectedEasyAnswer = null;
 
         $("dropdown-answer").classList.toggle("hidden", mode !== "hard");
         $("written").classList.toggle("hidden", mode !== "even-harder");
@@ -643,8 +647,22 @@
         shuffle([correctCapital, ...otherCapitals]).forEach((capital) => {
             const button = document.createElement("button");
             button.className = "answer";
+            button.type = "button";
+            button.setAttribute("aria-pressed", "false");
             button.textContent = capital;
-            button.addEventListener("click", () => submitAnswer(capital, button));
+            button.addEventListener("click", () => {
+                if (hasAnswered) return;
+
+                // Selecting an option only marks it. The player must press Submit answer.
+                selectedEasyAnswer = capital;
+                document.querySelectorAll(".answer").forEach((optionButton) => {
+                    const isSelected = optionButton === button;
+                    optionButton.classList.toggle("selected", isSelected);
+                    optionButton.setAttribute("aria-pressed", String(isSelected));
+                });
+                $("submit-easy").disabled = false;
+                $("feedback").textContent = "";
+            });
             $("options").appendChild(button);
         });
     }
@@ -716,12 +734,12 @@
         } else if (event.key === "Enter") {
             event.preventDefault();
             if (options.length === 1) {
+                // Enter can complete a unique autocomplete suggestion, but not submit it.
                 $("capital-search").value = options[0].textContent;
                 suggestionBox.classList.add("hidden");
                 $("capital-search").setAttribute("aria-expanded", "false");
-            } else {
-                submitDropdownAnswer();
             }
+            $("submit-dropdown").focus();
         }
     }
 
@@ -779,6 +797,7 @@
         saveStats();
 
         if (mode === "easy") {
+            $("submit-easy").disabled = true;
             document.querySelectorAll(".answer").forEach((button) => {
                 button.disabled = true;
 
@@ -997,6 +1016,13 @@
         showScreen("home");
     });
 
+    $("submit-easy").addEventListener("click", () => {
+        if (!selectedEasyAnswer || hasAnswered) return;
+        const selectedButton = [...document.querySelectorAll(".answer")]
+            .find((button) => button.textContent === selectedEasyAnswer);
+        submitAnswer(selectedEasyAnswer, selectedButton || null);
+    });
+
     $("submit-dropdown").addEventListener("click", submitDropdownAnswer);
 
     // Hard mode: refresh the sorted capital suggestions after every keystroke.
@@ -1006,7 +1032,11 @@
     $("submit-written").addEventListener("click", submitTypedAnswer);
 
     $("typed").addEventListener("keydown", (event) => {
-        if (event.key === "Enter") submitTypedAnswer();
+        if (event.key === "Enter") {
+            // Keep submission deliberate: Enter moves focus to the button, not submit.
+            event.preventDefault();
+            $("submit-written").focus();
+        }
     });
 
     $("next").addEventListener("click", goToNextQuestion);
@@ -1053,3 +1083,4 @@
     updateRegionCounts(); // Show fallback country counts immediately.
     loadCountries();      // Refresh the list from the public dataset in the background.
 })();
+
