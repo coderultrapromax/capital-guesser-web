@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <!-- Styles are grouped by page area: layout, setup, quiz, results and responsive rules. -->
-<link rel="stylesheet" href="styles.css?v=region-click-fix-1">
+<link rel="stylesheet" href="styles.css?v=attempt-history-1">
 </head>
 <body>
 <header>
@@ -44,7 +44,11 @@
   <div class="panel" style="margin-top:22px">
     <section class="badges-section" aria-labelledby="badges-title">
       <div class="section-heading"><h2 id="badges-title">My Badges</h2><small>ACHIEVEMENTS</small></div>
-      <p class="badges-note">Your category and difficulty badges will be collected here.</p>
+      <p class="badges-note">Every perfect full-category quiz adds to your achievement history.</p>
+      <div class="badge-overview" aria-label="Achievement overview">
+        <div class="badge-overview-stat"><strong id="badge-total-attempts">0</strong><span>Successful attempts</span></div>
+        <div class="badge-overview-stat"><strong id="badge-unique-count">0</strong><span>Unique badges earned</span></div>
+      </div>
       <div class="badges-grid" id="badges-grid"></div>
     </section>
   </div>
@@ -57,9 +61,18 @@
     <h2 id="detail-badge-title">Africa · Easy</h2>
     <p id="detail-badge-status" class="badge-status">Not yet achieved</p>
     <div class="badge-detail-stats">
-      <div class="stat"><strong id="detail-completions">0</strong><span>Completed quizzes</span></div>
-      <div class="stat"><strong id="detail-best-time">—</strong><span>Best time</span></div>
+      <div class="stat"><strong id="detail-completions">0</strong><span>Successful attempts</span></div>
+      <div class="stat"><strong id="detail-best-time">—</strong><span>Personal best</span></div>
     </div>
+    <section class="badge-progress-section" aria-labelledby="badge-progress-title">
+      <h3 id="badge-progress-title">Your progress</h3>
+      <p id="detail-graph-note" class="badge-history-note">Complete a perfect category quiz to start your history.</p>
+      <div id="detail-progress-graph" class="badge-progress-graph"></div>
+    </section>
+    <section class="badge-history-section" aria-labelledby="badge-history-title">
+      <h3 id="badge-history-title">Successful attempt history</h3>
+      <div id="detail-attempt-history" class="badge-attempt-history"></div>
+    </section>
     <div class="badge-reason">
       <h3>Achievement criteria</h3>
       <p id="detail-badge-reason">Answer every question correctly in a complete category quiz to earn this badge.</p>
@@ -157,6 +170,6 @@
   </div>
 </section>
 </main>
-<script src="script.js?v=region-click-fix-1" defer></script>
+<script src="script.js?v=attempt-history-1" defer></script>
 </body>
 </html>
