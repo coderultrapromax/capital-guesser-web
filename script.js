@@ -132,11 +132,24 @@
     }
 
     function getBadgeRecord(category, difficulty) {
-        return stats.badgeProgress[badgeKey(category, difficulty)] || {
-            completions: 0,
-            achieved: false,
-            bestTime: null
+        const saved = stats.badgeProgress[badgeKey(category, difficulty)] || {};
+        return {
+            completions: Number(saved.completions) || 0,
+            achieved: Boolean(saved.achieved),
+            bestTime: saved.bestTime ?? null,
+            bestTimeMs: saved.bestTimeMs ?? null,
+            achievedAt: saved.achievedAt ?? null,
+            successfulAttempts: Number.isFinite(saved.successfulAttempts)
+                ? saved.successfulAttempts
+                : (saved.achieved ? 1 : 0),
+            attempts: Array.isArray(saved.attempts) ? saved.attempts : []
         };
+    }
+
+    function getSuccessfulAttemptCount(record) {
+        return Number.isFinite(record.successfulAttempts)
+            ? record.successfulAttempts
+            : (record.achieved ? 1 : 0);
     }
 
     function renderBadges() {
@@ -144,6 +157,18 @@
         if (!grid) return;
 
         grid.innerHTML = "";
+
+        let totalSuccessfulAttempts = 0;
+        let uniqueBadgesEarned = 0;
+        BADGE_CATEGORIES.forEach((category) => {
+            BADGE_MODES.forEach((difficulty) => {
+                const record = getBadgeRecord(category, difficulty.id);
+                totalSuccessfulAttempts += getSuccessfulAttemptCount(record);
+                if (record.achieved) uniqueBadgesEarned++;
+            });
+        });
+        $("badge-total-attempts").textContent = totalSuccessfulAttempts;
+        $("badge-unique-count").textContent = uniqueBadgesEarned;
 
         BADGE_CATEGORIES.forEach((category) => {
             const card = document.createElement("article");
@@ -187,7 +212,10 @@
                 item.appendChild(label);
 
                 const state = document.createElement("small");
-                state.textContent = record.achieved ? "Achieved" : "Locked";
+                const successfulAttempts = getSuccessfulAttemptCount(record);
+                state.textContent = successfulAttempts > 0
+                    ? `${successfulAttempts} ${successfulAttempts === 1 ? "attempt" : "attempts"}`
+                    : "Locked";
                 item.appendChild(state);
 
                 item.addEventListener("click", () => openBadgeDetails(category, difficulty.id));
@@ -203,15 +231,25 @@
         selectedBadge = { category, mode: difficulty };
         const modeLabel = BADGE_MODES.find((item) => item.id === difficulty)?.label || difficulty;
         const record = getBadgeRecord(category, difficulty);
+        const attempts = [...record.attempts].sort((a, b) =>
+            new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime()
+        );
+        const successfulAttempts = getSuccessfulAttemptCount(record);
 
         $("detail-badge-title").textContent = `${category} · ${modeLabel}`;
         $("detail-badge-status").textContent = record.achieved ? "✓ Badge achieved" : "○ Not yet achieved";
         $("detail-badge-status").classList.toggle("achieved", record.achieved);
-        $("detail-completions").textContent = record.completions;
-        $("detail-best-time").textContent = record.bestTime === null ? "—" : formatTime(record.bestTime);
+        $("detail-completions").textContent = successfulAttempts;
+
+        const bestMilliseconds = record.bestTimeMs !== null
+            ? record.bestTimeMs
+            : (record.bestTime === null ? null : record.bestTime * 1000);
+        $("detail-best-time").textContent = bestMilliseconds === null
+            ? "—"
+            : formatPreciseTime(bestMilliseconds);
 
         $("detail-badge-reason").textContent = record.achieved
-            ? `You earned this badge by answering every question correctly in a complete ${category} quiz on ${modeLabel} difficulty.`
+            ? `You earned this badge by answering every question correctly in a complete ${category} quiz on ${modeLabel} difficulty. Every additional perfect full-category attempt is recorded here.`
             : `To earn this badge, complete a quiz containing every available country in ${category} on ${modeLabel} difficulty and answer 100% of the questions correctly in that single attempt.`;
 
         const detailMedalAssets = {
@@ -227,23 +265,185 @@
             ? `${category} ${modeLabel} medal achieved`
             : `${category} ${modeLabel} badge not yet achieved`;
 
+        renderBadgeProgressGraph(attempts);
+        renderBadgeAttemptHistory(attempts, successfulAttempts);
         showScreen("badge-detail");
     }
 
-    function recordBadgeQuiz(category, difficulty, questionCount, categoryCountryCount, correctCount, elapsedSeconds) {
+    // Draw a lightweight SVG line graph from this badge's saved successful attempts.
+    // The vertical axis is elapsed time: a descending line means the player is faster.
+    function renderBadgeProgressGraph(attempts) {
+        const container = $("detail-progress-graph");
+        const note = $("detail-graph-note");
+        container.innerHTML = "";
+
+        if (!attempts.length) {
+            note.textContent = "Your existing badge is preserved. Detailed attempt tracking starts with this update.";
+            return;
+        }
+
+        note.textContent = attempts.length === 1
+            ? "One perfect attempt recorded. Complete another to create your progression line."
+            : "Completion time by successful attempt. A downward line means you're getting faster.";
+
+        const namespace = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(namespace, "svg");
+        svg.setAttribute("viewBox", "0 0 560 220");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "Line graph showing completion time for each successful attempt");
+        svg.classList.add("badge-progress-svg");
+
+        const values = attempts.map((attempt) => Math.max(0, Number(attempt.elapsedMs) || 0) / 1000);
+        const minValue = Math.min(...values);
+        const maxValue = Math.max(...values);
+        const range = Math.max(maxValue - minValue, 1);
+        const left = 58, right = 535, top = 18, bottom = 170;
+        const xFor = (index) => attempts.length === 1
+            ? (left + right) / 2
+            : left + (index / (attempts.length - 1)) * (right - left);
+        const yFor = (value) => top + ((maxValue - value) / range) * (bottom - top);
+
+        // Three quiet horizontal guide lines make the time scale easier to read.
+        for (let line = 0; line < 3; line++) {
+            const y = top + (line / 2) * (bottom - top);
+            const gridLine = document.createElementNS(namespace, "line");
+            gridLine.setAttribute("x1", left);
+            gridLine.setAttribute("x2", right);
+            gridLine.setAttribute("y1", y);
+            gridLine.setAttribute("y2", y);
+            gridLine.setAttribute("class", "badge-graph-gridline");
+            svg.appendChild(gridLine);
+        }
+
+        const topLabel = document.createElementNS(namespace, "text");
+        topLabel.setAttribute("x", "4");
+        topLabel.setAttribute("y", String(top + 4));
+        topLabel.setAttribute("class", "badge-graph-axis-label");
+        topLabel.textContent = `${maxValue.toFixed(1)}s`;
+        svg.appendChild(topLabel);
+
+        const bottomLabel = document.createElementNS(namespace, "text");
+        bottomLabel.setAttribute("x", "4");
+        bottomLabel.setAttribute("y", String(bottom + 4));
+        bottomLabel.setAttribute("class", "badge-graph-axis-label");
+        bottomLabel.textContent = `${minValue.toFixed(1)}s`;
+        svg.appendChild(bottomLabel);
+
+        if (attempts.length > 1) {
+            const polyline = document.createElementNS(namespace, "polyline");
+            polyline.setAttribute("points", values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" "));
+            polyline.setAttribute("class", "badge-graph-line");
+            svg.appendChild(polyline);
+        }
+
+        values.forEach((value, index) => {
+            const circle = document.createElementNS(namespace, "circle");
+            circle.setAttribute("cx", String(xFor(index)));
+            circle.setAttribute("cy", String(yFor(value)));
+            circle.setAttribute("r", "5");
+            circle.setAttribute("class", "badge-graph-point");
+            const title = document.createElementNS(namespace, "title");
+            title.textContent = `Attempt ${index + 1}: ${formatPreciseTime(attempts[index].elapsedMs)}`;
+            circle.appendChild(title);
+            svg.appendChild(circle);
+        });
+
+        const xTitle = document.createElementNS(namespace, "text");
+        xTitle.setAttribute("x", "296");
+        xTitle.setAttribute("y", "207");
+        xTitle.setAttribute("text-anchor", "middle");
+        xTitle.setAttribute("class", "badge-graph-axis-title");
+        xTitle.textContent = "Successful attempt";
+        svg.appendChild(xTitle);
+        container.appendChild(svg);
+    }
+
+    // Show every saved perfect attempt in chronological order.
+    function renderBadgeAttemptHistory(attempts, successfulAttempts) {
+        const container = $("detail-attempt-history");
+        container.innerHTML = "";
+
+        if (!attempts.length) {
+            const empty = document.createElement("p");
+            empty.className = "badge-history-note";
+            empty.textContent = successfulAttempts > 0
+                ? "Your previously earned badge is retained. Older attempts were not saved individually, so their dates and times cannot be reconstructed."
+                : "No successful attempts yet. A full-category quiz with 100% accuracy will appear here.";
+            container.appendChild(empty);
+            return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "badge-history-table";
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Attempt", "Completed", "Time", "Accuracy"].forEach((label) => {
+            const th = document.createElement("th");
+            th.textContent = label;
+            headerRow.appendChild(th);
+        });
+        head.appendChild(headerRow);
+        table.appendChild(head);
+
+        const body = document.createElement("tbody");
+        attempts.forEach((attempt, index) => {
+            const row = document.createElement("tr");
+            const date = new Date(attempt.completedAt);
+            const cells = [
+                `#${index + 1}`,
+                Number.isNaN(date.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { day: "2-digit", month: "short", year: "numeric" }).format(date),
+                formatPreciseTime(attempt.elapsedMs),
+                `${attempt.accuracy ?? 100}%`
+            ];
+            cells.forEach((value, cellIndex) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                if (cellIndex === 2) cell.className = "history-time";
+                row.appendChild(cell);
+            });
+            body.appendChild(row);
+        });
+        table.appendChild(body);
+        container.appendChild(table);
+    }
+
+    function recordBadgeQuiz(category, difficulty, questionCount, categoryCountryCount, correctCount, elapsedSeconds, elapsedMilliseconds) {
         const key = badgeKey(category, difficulty);
         const previous = getBadgeRecord(category, difficulty);
         const fullCategoryQuiz = questionCount === categoryCountryCount;
         const perfectFullQuiz = fullCategoryQuiz && correctCount === questionCount;
+        const attempts = [...previous.attempts];
+        const now = new Date().toISOString();
+
+        // Only a perfect, full-category quiz is a successful badge attempt.
+        if (perfectFullQuiz) {
+            attempts.push({
+                completedAt: now,
+                elapsedMs: Math.max(0, Math.floor(elapsedMilliseconds)),
+                accuracy: 100
+            });
+        }
+
+        const previousSuccessfulAttempts = previous.successfulAttempts;
+        const successfulAttempts = previousSuccessfulAttempts + (perfectFullQuiz ? 1 : 0);
+        const previousBestMilliseconds = previous.bestTimeMs !== null
+            ? previous.bestTimeMs
+            : (previous.bestTime === null ? null : previous.bestTime * 1000);
+        const bestTimeMs = perfectFullQuiz
+            ? (previousBestMilliseconds === null
+                ? Math.max(0, Math.floor(elapsedMilliseconds))
+                : Math.min(previousBestMilliseconds, Math.max(0, Math.floor(elapsedMilliseconds))))
+            : previousBestMilliseconds;
 
         stats.badgeProgress[key] = {
-            // Short practice quizzes do not count as category completions.
+            // Keep the old completion field for compatibility with earlier saved data.
             completions: previous.completions + (fullCategoryQuiz ? 1 : 0),
+            successfulAttempts,
+            attempts,
             achieved: previous.achieved || perfectFullQuiz,
-            bestTime: perfectFullQuiz
-                ? (previous.bestTime === null ? elapsedSeconds : Math.min(previous.bestTime, elapsedSeconds))
-                : previous.bestTime,
-            achievedAt: previous.achievedAt || (perfectFullQuiz ? new Date().toISOString() : null)
+            bestTime: bestTimeMs === null ? null : bestTimeMs / 1000,
+            bestTimeMs,
+            achievedAt: previous.achievedAt || (perfectFullQuiz ? now : null)
         };
     }
 
@@ -678,7 +878,8 @@
             questions.length,
             currentCategoryCountryCount,
             score,
-            elapsedSeconds
+            elapsedSeconds,
+            elapsedMilliseconds
         );
         saveStats();
         refreshBadgeCollection();
@@ -715,9 +916,9 @@
         // without incorrectly claiming that it is newly earned.
         if (isPerfectFullCategoryQuiz && badgeTier) {
             const completedBadge = getBadgeRecord(region, mode);
-            const bestTimeMilliseconds = completedBadge.bestTime === null
-                ? elapsedMilliseconds
-                : completedBadge.bestTime * 1000;
+            const bestTimeMilliseconds = completedBadge.bestTimeMs !== null
+                ? completedBadge.bestTimeMs
+                : (completedBadge.bestTime === null ? elapsedMilliseconds : completedBadge.bestTime * 1000);
 
             $("result-badge-image").src = badgeTier.image;
             $("result-badge-image").alt = `${badgeTier.label} badge`;
