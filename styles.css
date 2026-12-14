@@ -392,3 +392,47 @@ main{max-width:1000px;margin:auto;padding:20px 22px 50px}.hidden{display:none!im
 #regions .region * {
   pointer-events: none;
 }
+
+
+/* Badge achievement: keep the medal and its details in a compact,
+   clearly defined card instead of a full-width strip. */
+.new-badge-notice {
+  width: min(100%, 290px);
+  max-width: 290px;
+  margin: 8px auto 10px;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.new-badge-notice img {
+  width: 88px;
+  height: 96px;
+  margin: -3px 0 0;
+}
+
+.new-badge-notice strong {
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.new-badge-notice span,
+.new-badge-notice a {
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .new-badge-notice {
+    width: min(100%, 280px);
+    max-width: 280px;
+  }
+
+  .new-badge-notice img {
+    width: 80px;
+    height: 88px;
+  }
+}
+
