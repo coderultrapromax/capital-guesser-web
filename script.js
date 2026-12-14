@@ -613,8 +613,6 @@
     function resetAnswerControls() {
         $("options").innerHTML = "";
         $("options").classList.toggle("hidden", mode !== "easy");
-        $("submit-easy").classList.toggle("hidden", mode !== "easy");
-        $("submit-easy").disabled = true;
         selectedEasyAnswer = null;
 
         $("dropdown-answer").classList.toggle("hidden", mode !== "hard");
@@ -625,14 +623,14 @@
         $("capital-search").setAttribute("aria-expanded", "false");
         $("capital-suggestions").innerHTML = "";
         $("capital-suggestions").classList.add("hidden");
-        $("submit-dropdown").disabled = false;
 
         $("typed").value = "";
         $("typed").disabled = false;
-        $("submit-written").disabled = false;
+
+        $("answer-action").textContent = "Submit answer";
+        $("answer-action").disabled = true;
 
         $("feedback").textContent = "";
-        $("next").classList.add("hidden");
     }
 
     function renderMultipleChoice(correctCapital) {
@@ -660,7 +658,7 @@
                     optionButton.classList.toggle("selected", isSelected);
                     optionButton.setAttribute("aria-pressed", String(isSelected));
                 });
-                $("submit-easy").disabled = false;
+                $("answer-action").disabled = false;
                 $("feedback").textContent = "";
             });
             $("options").appendChild(button);
@@ -710,6 +708,7 @@
                 option.addEventListener("pointerdown", (event) => {
                     event.preventDefault();
                     searchInput.value = capital;
+                    $("answer-action").disabled = false;
                     suggestionBox.classList.add("hidden");
                     searchInput.setAttribute("aria-expanded", "false");
                     searchInput.focus();
@@ -739,7 +738,7 @@
                 suggestionBox.classList.add("hidden");
                 $("capital-search").setAttribute("aria-expanded", "false");
             }
-            $("submit-dropdown").focus();
+            $("answer-action").focus();
         }
     }
 
@@ -797,7 +796,6 @@
         saveStats();
 
         if (mode === "easy") {
-            $("submit-easy").disabled = true;
             document.querySelectorAll(".answer").forEach((button) => {
                 button.disabled = true;
 
@@ -809,11 +807,9 @@
             });
         } else if (mode === "hard") {
             $("capital-search").disabled = true;
-            $("submit-dropdown").disabled = true;
             $("capital-suggestions").classList.add("hidden");
         } else {
             $("typed").disabled = true;
-            $("submit-written").disabled = true;
         }
 
         const southAfricaExplanation = question.name === "South Africa"
@@ -827,11 +823,10 @@
         $("feedback").style.color = isCorrect ? "#a6e9b9" : "#ffc0b9";
         $("score").textContent = `Score: ${score} / ${questionIndex + 1}`;
 
-        $("next").textContent = questionIndex === questions.length - 1
+        $("answer-action").textContent = questionIndex === questions.length - 1
             ? "See results →"
             : "Next question →";
-
-        $("next").classList.remove("hidden");
+        $("answer-action").disabled = false;
     }
 
     function submitDropdownAnswer() {
@@ -1016,30 +1011,43 @@
         showScreen("home");
     });
 
-    $("submit-easy").addEventListener("click", () => {
-        if (!selectedEasyAnswer || hasAnswered) return;
-        const selectedButton = [...document.querySelectorAll(".answer")]
-            .find((button) => button.textContent === selectedEasyAnswer);
-        submitAnswer(selectedEasyAnswer, selectedButton || null);
+    $("answer-action").addEventListener("click", () => {
+        // The same button submits the current answer, then advances after feedback.
+        if (hasAnswered) {
+            goToNextQuestion();
+            return;
+        }
+
+        if (mode === "easy") {
+            if (!selectedEasyAnswer) return;
+            const selectedButton = [...document.querySelectorAll(".answer")]
+                .find((button) => button.textContent === selectedEasyAnswer);
+            submitAnswer(selectedEasyAnswer, selectedButton || null);
+        } else if (mode === "hard") {
+            submitDropdownAnswer();
+        } else {
+            submitTypedAnswer();
+        }
     });
 
-    $("submit-dropdown").addEventListener("click", submitDropdownAnswer);
-
     // Hard mode: refresh the sorted capital suggestions after every keystroke.
-    $("capital-search").addEventListener("input", renderCapitalDropdown);
+    $("capital-search").addEventListener("input", () => {
+        renderCapitalDropdown();
+        $("answer-action").disabled = !$("capital-search").value.trim();
+    });
     $("capital-search").addEventListener("keydown", handleCapitalSearchKeydown);
 
-    $("submit-written").addEventListener("click", submitTypedAnswer);
+    $("typed").addEventListener("input", () => {
+        $("answer-action").disabled = !$("typed").value.trim();
+    });
 
     $("typed").addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
             // Keep submission deliberate: Enter moves focus to the button, not submit.
             event.preventDefault();
-            $("submit-written").focus();
+            $("answer-action").focus();
         }
     });
-
-    $("next").addEventListener("click", goToNextQuestion);
 
     // Back returns to the home/category selection screen; Retry repeats the same setup.
     $("back-home-results").addEventListener("click", () => showScreen("home"));
@@ -1083,4 +1091,3 @@
     updateRegionCounts(); // Show fallback country counts immediately.
     loadCountries();      // Refresh the list from the public dataset in the background.
 })();
-
